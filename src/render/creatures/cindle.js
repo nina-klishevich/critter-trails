@@ -1,10 +1,10 @@
 // Cindle, Scorrel, Blazetail: a squirrel with a glowing ember tail. A kit hugging a
 // live coal, then a lanky leaper, then a prowler under a tail like a bonfire.
 
-const RUST = '#e0703c';
-const CREAM = '#ffe6c2';
-const SOOT = '#5b3540';
-const FLAME = ['#f4512c', '#ff8a3c', '#ffc53d', '#fff0a0'];
+const RUST = '#d48d6a';
+const CREAM = '#f8e7ce';
+const SOOT = '#76575d';
+const FLAME = ['#e07a61', '#eaa06e', '#eac46e', '#f5e9b6'];
 
 /** A row of flame tongues: [x, y, length, width, angle]. */
 function flames(k, tongues, color) {
@@ -25,7 +25,7 @@ function head(k, x, y, s, earTuft) {
     k.smooth([[-20, 0], [-17, -13], [-3, -19], [12, -16], [19, -5], [18, 7], [4, 14], [-14, 11]], RUST, { shade: 4 });
     k.smooth([[-2, 4], [8, -1], [18, 2], [19, 9], [9, 14], [-1, 12]], CREAM, { outline: null });
     k.cheeks(3, 5, 27, 4);
-    k.eyes(5, -4, 17, 6.6, { iris: '#b5522a' });
+    k.eyes(5, -4, 17, 6.6, { iris: '#b97153' });
     k.blob(13, 2.5, 3, 2.3, SOOT);
     k.mouth(11, 7.5, 4);
   }, s);
@@ -36,7 +36,7 @@ export const cindle = [
     box: [-59, -87, 37, 2],
     draw(k) {
       k.at(0, 0, k.sway(2, 2) - k.droop * 8, () => {
-        k.glow(-24, -50, 25 + k.sway(5, 1.5), '#ffb04a');
+        k.glow(-24, -50, 25 + k.sway(5, 1.5), '#ecb978');
         flames(k, [[-34, -22, 14, 6, -80], [-39, -40, 14, 7, -62], [-36, -56, 17, 7, -34], [-25, -65, 17, 7, -4]], FLAME[1]);
         k.smooth([[-4, -8], [-24, -6], [-40, -22], [-42, -46], [-32, -64], [-16, -68], [-8, -58], [-16, -50], [-22, -38], [-16, -26], [-4, -20]], FLAME[0], { shade: 4 });
         k.smooth([[-12, -13], [-27, -15], [-35, -32], [-33, -48], [-24, -60], [-17, -60], [-25, -48], [-28, -35], [-22, -22]], FLAME[2], { outline: null });
@@ -47,7 +47,7 @@ export const cindle = [
       k.foot(14, -4.5, 10, 5, SOOT, 3.1);
       // Paws round a live coal.
       const up = k.raise * 8;
-      k.glow(12.5, -25 - up, 11, '#ffb04a');
+      k.glow(12.5, -25 - up, 11, '#ecb978');
       k.blob(12.5, -25 - up, 7.5, 7, FLAME[2]);
       k.spot(11, -27 - up, 3.6, 3, FLAME[3]);
       k.tube([[-3, -29], [-1, -20 - up * 0.5], [6, -19.5 - up]], 5, RUST);
@@ -59,7 +59,7 @@ export const cindle = [
     box: [-67, -112, 44, 0],
     draw(k) {
       k.at(-6, -16, k.sway(2, 3) - k.droop * 5, () => {
-        k.glow(-24, -50, 28 + k.sway(5, 2), '#ffb04a');
+        k.glow(-24, -50, 28 + k.sway(5, 2), '#ecb978');
         flames(k, [[-30, -18, 16, 7, -84], [-38, -34, 18, 8, -66], [-38, -54, 19, 8, -44], [-27, -68, 21, 8, -14], [-12, -70, 17, 7, 20]], FLAME[0]);
         k.smooth([[4, 4], [-16, 4], [-34, -12], [-40, -36], [-34, -58], [-18, -72], [-4, -68], [-1, -56], [-9, -50], [-16, -54], [-23, -44], [-20, -24], [-10, -12], [4, -10]], FLAME[1], { shade: 5 });
         k.smooth([[-8, -3], [-22, -7], [-33, -25], [-32, -46], [-22, -62], [-11, -64], [-17, -59], [-26, -45], [-25, -24], [-14, -10]], FLAME[2], { outline: null });
@@ -83,7 +83,7 @@ export const cindle = [
     box: [-70, -120, 57, 0.1],
     draw(k) {
       k.at(-22, -32, k.sway(1.7, 2.5), () => {
-        k.glow(4, -40, 38 + k.sway(5, 2), '#ffb04a');
+        k.glow(4, -40, 38 + k.sway(5, 2), '#ecb978');
         flames(k, [[-16, -10, 20, 10, -82], [-22, -24, 23, 11, -62], [-20, -42, 26, 11, -38], [-8, -52, 27, 11, -14], [10, -56, 26, 11, 8], [26, -52, 22, 10, 34], [34, -42, 18, 8, 62]], FLAME[0]);
         k.smooth([[10, 6], [-10, 6], [-24, -12], [-26, -34], [-14, -54], [8, -62], [28, -56], [36, -44], [28, -38], [18, -42], [6, -34], [4, -20], [12, -8]], FLAME[1], { shade: 6 });
         for (const [x, y, long, w, turn] of [[-8, -8, 22, 9, -50], [-7, -22, 25, 10, -28], [2, -33, 23, 9, 0], [14, -41, 17, 7, 26]]) k.drop(x, y, long, w, turn + k.sway(6, 3, x), FLAME[2], { bend: 2 });

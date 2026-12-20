@@ -2,16 +2,16 @@
 // orb on an antenna, then a white tiger with blue stripes, then a blue dragon with a white
 // tummy. The orb becomes the gem on the forehead; the tiger's ruff and stripes stay on.
 
-const TEAL = '#25bfb0';
-const AQUA = '#8cecdf';
-const GOLD = '#ffc933';
-const GLINT = '#fff6c9';
+const TEAL = '#55beb1';
+const AQUA = '#aae3d8';
+const GOLD = '#e9c667';
+const GLINT = '#f9f2d3';
 const WHITE = '#fbfdff';
-const STRIPE = '#3b82dd';
-const BLUE = '#3f86e6';
-const DEEP = '#2558b4';
-const SKY = '#7cc0ff';
-const HORN = '#fff0c9';
+const STRIPE = '#6e98cd';
+const BLUE = '#729bd3';
+const DEEP = '#5375b3';
+const SKY = '#a1c8ec';
+const HORN = '#f9eed3';
 
 /** The gold orb, shining. */
 function orb(k, x, y, r) {
@@ -51,9 +51,9 @@ function tigerHead(k, x, y, s) {
     for (const [sx, sy, turn] of [[-21, -5, 100], [-22, 2, 88], [19.5, -5, 260], [20, 2, 272]]) stripe(k, sx, sy, 9, 3, turn);
     for (const [sx, turn] of [[-10, 160], [9, 200]]) stripe(k, sx, -18, 8.5, 3, turn);
     gem(k, 0, -13.5, 6.4);
-    k.eyes(1, -1, 20, 6.4, { iris: '#129a9c' });
+    k.eyes(1, -1, 20, 6.4, { iris: '#42a3a1' });
     k.cheeks(0, 8, 32, 3.8);
-    k.smooth([[-2.5, 5], [2, 4], [6.5, 5], [2, 8.6]], '#2a7f9a', { width: k.line * 0.6 });
+    k.smooth([[-2.5, 5], [2, 4], [6.5, 5], [2, 8.6]], '#5590a0', { width: k.line * 0.6 });
     k.mouth(2, 11, 4.4);
   }, s);
 }
@@ -72,7 +72,7 @@ function dragonHead(k, x, y, s) {
     k.smooth([[-9, 7], [-5, 2], [4, 1], [13, 2], [17, 7], [13, 14], [4, 17], [-5, 14]], WHITE, { width: k.line * 0.7 });
     for (const [sx, turn] of [[-10, 158], [10, 202]]) stripe(k, sx, -18, 8, 3, turn, DEEP);
     gem(k, 0, -14, 6.4);
-    k.eyes(1, -2, 20, 6.3, { iris: '#129a9c' });
+    k.eyes(1, -2, 20, 6.3, { iris: '#42a3a1' });
     k.cheeks(1, 6, 33, 3.6);
     k.spot(2, 4.6, 1.2, 0.9, DEEP);
     k.spot(7.5, 4.6, 1.2, 0.9, DEEP);
@@ -104,7 +104,7 @@ export const scintillo = [
       const up = k.raise * 13;
       for (const side of [-1, 1]) k.drop(side * 25, -27, 15, 6.5, side * (128 - up * 5), TEAL);
       k.at(0, k.nod * 0.6, 0, () => {
-        k.eyes(4, -36, 24, 7.6, { iris: '#1b6f8f' });
+        k.eyes(4, -36, 24, 7.6, { iris: '#488398' });
         k.cheeks(3, -26, 39, 4.4);
         k.mouth(5, -26, 5);
       });
@@ -149,7 +149,7 @@ export const scintillo = [
       k.smooth([[-28, -17], [-26, -38], [-15, -58], [1, -63], [17, -58], [28, -38], [30, -17], [16, -5], [-14, -5]], BLUE, { shade: 6 });
       for (const [x, y, turn] of [[-26.5, -32, 84], [-28, -22, 88], [28, -32, 276], [29.5, -22, 272]]) stripe(k, x, y, 10, 4.2, turn, DEEP);
       k.smooth([[-14, -14], [-14, -34], [-5, -51], [9, -51], [18, -34], [18, -14], [2, -7]], WHITE, { width: k.line * 0.7 });
-      for (const [y, half] of [[-18, 12], [-28, 11.5], [-38, 8.5]]) k.stroke([[2 - half, y], [2, y + 3], [2 + half, y]], '#bcd6f0', k.line * 0.8);
+      for (const [y, half] of [[-18, 12], [-28, 11.5], [-38, 8.5]]) k.stroke([[2 - half, y], [2, y + 3], [2 + half, y]], '#cddbe8', k.line * 0.8);
       const up = k.raise * 17;
       for (const [x, side] of [[-21, -1], [24, 1]]) {
         k.tube([[x, -45], [x + side * 8, -36 - up * 0.5], [x + side * 3, -27 - up]], 7.5, BLUE);

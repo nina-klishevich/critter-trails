@@ -1,4 +1,4 @@
-// The four areas, in rising order of strength. Distances are in world units
+// The six areas, in rising order of strength. Distances are in world units
 // (one unit is one CSS pixel on screen).
 
 const parse = (kind, r, points) => points.map(([x, y]) => ({ x, y, r, kind }));
@@ -47,7 +47,10 @@ export const AREAS = [
   {
     id: 'cave', name: 'Cave', strength: 4, width: 2200, height: 1500,
     camp: { x: 1720, y: 420, r: 130 },
-    exits: [{ x: 300, y: 1425, r: 70, to: 'beach', arriveAt: { x: 1700, y: 250 } }],
+    exits: [
+      { x: 300, y: 1425, r: 70, to: 'beach', arriveAt: { x: 1700, y: 250 } },
+      { x: 2125, y: 1040, r: 70, to: 'snow', arriveAt: { x: 250, y: 760 } },
+    ],
     obstacles: [
       ...parse('stalagmite', 44, [[220, 300], [640, 240], [1180, 180], [2040, 780], [860, 1300], [1500, 1320], [2000, 1280]]),
       ...parse('crystal', 38, [[520, 700], [980, 620], [1340, 900], [1720, 1040], [760, 980]]),
@@ -55,6 +58,35 @@ export const AREAS = [
     ],
     rivalStage: [2, 3],
     gentleTrainers: 2, // at least this many are kept at the lowest stage
+  },
+  {
+    id: 'snow', name: 'Snowy Hills', strength: 5, width: 2200, height: 1500,
+    camp: { x: 1100, y: 1120, r: 130 },
+    exits: [
+      { x: 75, y: 760, r: 70, to: 'cave', arriveAt: { x: 1930, y: 1040 } },
+      { x: 2125, y: 620, r: 70, to: 'embers', arriveAt: { x: 250, y: 900 } },
+    ],
+    obstacles: [
+      ...parse('snowpine', 48, [[260, 250], [640, 200], [1040, 280], [1480, 210], [1900, 270], [420, 1290], [740, 1340], [1560, 1330], [1960, 1180]]),
+      ...parse('snowman', 34, [[560, 1010], [1700, 960], [880, 560]]),
+      ...parse('icepond', 72, [[500, 500], [1380, 560]]),
+      ...parse('rock', 38, [[1760, 440], [1260, 860]]),
+    ],
+    rivalStage: [2, 3],
+    gentleTrainers: 1,
+  },
+  {
+    id: 'embers', name: 'Ember Springs', strength: 6, width: 2200, height: 1500,
+    camp: { x: 1180, y: 400, r: 130 },
+    exits: [{ x: 75, y: 900, r: 70, to: 'snow', arriveAt: { x: 1930, y: 620 } }],
+    obstacles: [
+      ...parse('maple', 46, [[220, 280], [640, 240], [1760, 220], [2020, 520], [320, 1290], [900, 1330], [1500, 1300], [2000, 1250]]),
+      ...parse('spring', 72, [[560, 600], [1580, 860], [1080, 1090]]),
+      ...parse('lavastone', 42, [[1840, 780], [620, 1120], [1300, 760]]),
+      ...parse('lantern', 24, [[920, 300], [1440, 300], [380, 740], [1320, 1180]]),
+    ],
+    rivalStage: [2, 3],
+    gentleTrainers: 1,
   },
 ];
 

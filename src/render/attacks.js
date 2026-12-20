@@ -1,14 +1,16 @@
 // How attacks look that are neither a plain touch nor a plain flying special:
-// water spurts, claws, rocks, a roar with falling water, and a storm.
+// water spurts, claws, rocks, a roar with falling water, a storm, and the fires of the owls.
 //
 // A fall (see `falls` in core/combat.js) shows a circle on the ground exactly as wide as the
 // place where it hits. A mark (see `marks`) is what an attack leaves; its `age` runs 0..1.
 
 import { INK, disc, shape } from './ink.js';
 
-const WATER = '#4db8f2';
-const FOAM = '#a9e6ff';
-const CLOUD = '#7d86ad';
+const WATER = '#7ebdde';
+const FOAM = '#c1e4f1';
+const CLOUD = '#999cb1';
+const FIRE = '#ee8f5a';
+const GLOW = '#fbdc92';
 const CLOUD_HEIGHT = 205; // over the ground
 // Where the single pieces of a fall come down, as shares of its radius, and how far behind
 // the first one each starts. All reach the ground together.
@@ -31,13 +33,13 @@ function line(ctx, points, width, color) {
 export function drawFallMarker(ctx, { style, x, y, radius, time, total }) {
   const share = 1 - time / total;
   ctx.save();
-  disc(ctx, x, y, radius, radius, 'rgba(30, 30, 60, 0.2)', 0);
-  disc(ctx, x, y, radius * share, radius * share, 'rgba(30, 30, 60, 0.24)', 0);
+  disc(ctx, x, y, radius, radius, 'rgba(79, 59, 53, 0.2)', 0);
+  disc(ctx, x, y, radius * share, radius * share, 'rgba(79, 59, 53, 0.24)', 0);
   ctx.beginPath();
   ctx.ellipse(x, y, radius, radius, 0, 0, Math.PI * 2);
   ctx.setLineDash([13, 9]);
   ctx.lineWidth = 5;
-  ctx.strokeStyle = { rocks: '#8a5f3a', downpour: '#1f7fc4', storm: '#5a4bb0' }[style];
+  ctx.strokeStyle = { rocks: '#9a795c', downpour: '#5091bf', embers: '#c4694a', dive: '#b9553f', sun: '#cf9440', storm: '#7d72af' }[style];
   ctx.stroke();
   ctx.restore();
 }
@@ -58,12 +60,99 @@ function waterBlob(ctx, x, y, r) {
   disc(ctx, x - r * 0.35, y - r * 0.15, r * 0.24, r * 0.34, '#ffffff', 0, 0.4);
 }
 
+/** A ball of fire with a pale heart, its flame streaming back against the direction it flies in. */
+function ember(ctx, x, y, r, dx, dy, time = 0) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.rotate(Math.atan2(dy, dx));
+  const tail = r * (2.3 + Math.sin(time * 30 + r) * 0.25);
+  ctx.beginPath();
+  ctx.moveTo(-tail, 0);
+  ctx.quadraticCurveTo(-r * 0.7, -r * 0.9, 0, -r);
+  ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
+  ctx.quadraticCurveTo(-r * 0.7, r * 0.9, -tail, 0);
+  ctx.closePath();
+  ctx.fillStyle = FIRE;
+  ctx.fill();
+  ctx.lineWidth = 3.5;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  disc(ctx, r * 0.1, 0, r * 0.55, r * 0.5, GLOW, 0);
+  ctx.restore();
+}
+
+/** Small flames standing in a ring where fire has landed; `age` is 0..1. */
+function burst(ctx, x, y, age, reach) {
+  disc(ctx, x, y, reach * (0.45 + age * 0.6), reach * (0.2 + age * 0.26), 'rgba(251, 220, 146, 0.6)', 0);
+  for (let i = 0; i < 8; i += 1) {
+    const turn = (i / 8) * Math.PI * 2 + 0.3;
+    const far = reach * (0.35 + age * 0.6);
+    const tall = (i % 2 ? 30 : 22) * Math.sin(Math.min(1, age * 1.15 + 0.12) * Math.PI);
+    if (tall > 3) flame(ctx, x + Math.cos(turn) * far, y + Math.sin(turn) * far * 0.45, tall);
+  }
+}
+
+function flame(ctx, x, y, tall) {
+  const w = tall * 0.36;
+  ctx.beginPath();
+  ctx.moveTo(x, y - tall);
+  ctx.quadraticCurveTo(x + w * 1.6, y - tall * 0.3, x + w * 0.7, y);
+  ctx.lineTo(x - w * 0.7, y);
+  ctx.quadraticCurveTo(x - w * 1.6, y - tall * 0.3, x, y - tall);
+  ctx.closePath();
+  ctx.fillStyle = FIRE;
+  ctx.fill();
+  ctx.lineWidth = 3;
+  ctx.lineJoin = 'round';
+  ctx.strokeStyle = INK;
+  ctx.stroke();
+  disc(ctx, x, y - tall * 0.26, w * 0.5, tall * 0.2, GLOW, 0);
+}
+
+/** The flying fire tornado: stacked rings, wider to the top, that sway as they turn. */
+export function drawWhirl(ctx, { x, y, travelled }, time) {
+  const grown = Math.min(1, 0.45 + travelled / 160);
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(grown, grown);
+  disc(ctx, 0, 2, 26, 9, 'rgba(79, 59, 53, 0.2)', 0);
+  for (let i = 0; i < 6; i += 1) {
+    const sway = Math.sin(time * 13 + i * 0.9) * (3 + i);
+    const [rx, ry] = [11 + i * 5.5, 6 + i * 1.7];
+    disc(ctx, sway, -7 - i * 14, rx, ry, i % 2 ? GLOW : FIRE, 3.5);
+    // A streak that runs round the front of the ring.
+    const at = (time * 2.2 + i * 0.31) % 1;
+    disc(ctx, sway + (at - 0.5) * rx * 1.5, -5 - i * 14, rx * 0.2, ry * 0.3, '#fff6dc', 0);
+  }
+  for (let i = 0; i < 4; i += 1) {
+    const turn = time * 8 + (i * Math.PI) / 2;
+    disc(ctx, Math.cos(turn) * 42, -44 - i * 10 + Math.sin(turn) * 9, 4.5, 4.5, i % 2 ? GLOW : FIRE, 2.5);
+  }
+  ctx.restore();
+}
+
+/** A small sun with turning rays, hanging at (x, y). */
+function smallSun(ctx, x, y, r, time) {
+  ctx.save();
+  ctx.translate(x, y);
+  disc(ctx, 0, 0, r * 2, r * 2, 'rgba(251, 220, 146, 0.35)', 0);
+  ctx.rotate(time * 1.2);
+  for (let i = 0; i < 8; i += 1) {
+    ctx.rotate(Math.PI / 4);
+    shape(ctx, [[-r * 0.3, -r * 0.9], [0, -r * 1.55], [r * 0.3, -r * 0.9]], FIRE, 3);
+  }
+  disc(ctx, 0, 0, r, r, '#f7cf7c', 4);
+  disc(ctx, -r * 0.25, -r * 0.25, r * 0.4, r * 0.34, '#fff0c0', 0);
+  ctx.restore();
+}
+
 function rock(ctx, x, y, r, turn) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(turn);
-  shape(ctx, [[-r, r * 0.2], [-r * 0.7, -r * 0.7], [r * 0.1, -r], [r * 0.9, -r * 0.45], [r, r * 0.35], [r * 0.2, r * 0.95], [-r * 0.6, r * 0.8]], '#b98d62', 3.5);
-  shape(ctx, [[-r * 0.5, -r * 0.45], [r * 0.05, -r * 0.7], [r * 0.4, -r * 0.35], [-r * 0.1, -r * 0.1]], '#dcb98e', 0.01);
+  shape(ctx, [[-r, r * 0.2], [-r * 0.7, -r * 0.7], [r * 0.1, -r], [r * 0.9, -r * 0.45], [r, r * 0.35], [r * 0.2, r * 0.95], [-r * 0.6, r * 0.8]], '#bc9f82', 3.5);
+  shape(ctx, [[-r * 0.5, -r * 0.45], [r * 0.05, -r * 0.7], [r * 0.4, -r * 0.35], [-r * 0.1, -r * 0.1]], '#dac2a5', 0.01);
   ctx.restore();
 }
 
@@ -75,7 +164,7 @@ function cloud(ctx, x, y, size) {
   for (const edge of [8, 0]) {
     for (const [px, py, rx, ry] of puffs) disc(ctx, x + px * size, y + py * size, rx * size, ry * size, CLOUD, edge);
   }
-  disc(ctx, x + 16 * size, y - 22 * size, 18 * size, 9 * size, '#a3abcd', 0, 0.2);
+  disc(ctx, x + 16 * size, y - 22 * size, 18 * size, 9 * size, '#b7bacc', 0, 0.2);
 }
 
 function rain(ctx, x, top, bottom, radius, time) {
@@ -85,14 +174,14 @@ function rain(ctx, x, top, bottom, radius, time) {
     const share = (time * 2.6 + i * 0.37) % 1;
     const y = top + (floor - top) * share;
     line(ctx, [[at, y], [at - 4, Math.min(floor, y + 24)]], 6, INK);
-    line(ctx, [[at, y], [at - 4, Math.min(floor, y + 24)]], 3, '#8fd4ff');
+    line(ctx, [[at, y], [at - 4, Math.min(floor, y + 24)]], 3, '#aed6ee');
   }
 }
 
 function bolt(ctx, fromX, fromY, x, y) {
   const at = (share, side) => [fromX + (x - fromX) * share + side, fromY + (y - fromY) * share];
   const points = [at(0, -2), at(0.34, -26), at(0.4, -6), at(0.7, -24), at(1, 0), at(0.66, 4), at(0.6, -9), at(0.36, 16), at(0.28, -2), at(0, 22)];
-  shape(ctx, points, '#ffe14a', 4);
+  shape(ctx, points, '#ecd778', 4);
 }
 
 /** The pieces on their way down, over the creatures. `view` as in `drawWorld`. */
@@ -104,7 +193,14 @@ export function drawFalling(ctx, { style, x, y, radius, time: left, total }, vie
     ctx.globalAlpha = clamp(share * 4);
     if (share > 0.2) rain(ctx, x, top + 20, y, radius, time);
     cloud(ctx, x, top, 0.55 + 0.45 * clamp(share * 3));
-  } else {
+  } else if (style === 'sun') {
+    smallSun(ctx, x, cloudAt(y, view) + 10, 8 + 26 * clamp(share * 1.6), time);
+  } else if (style === 'embers') {
+    for (const [dx, dy, r, late] of ROCKS) {
+      const above = (1 - share ** 1.4) * 200 * (1 + late * 0.5);
+      ember(ctx, x + dx * radius - above * 0.35, y + dy * radius - above - r * 0.6, r * 0.8, 0.35, 1, time);
+    }
+  } else if (style !== 'dive') { // a dive is the creature itself, see `drawnAt` in scene.js
     const [pieces, height] = style === 'rocks' ? [ROCKS, 190] : [BLOBS, 330];
     for (const [dx, dy, r, late] of pieces) {
       const above = (1 - share ** 1.4) * height * (1 + late * 0.5);
@@ -134,7 +230,7 @@ const MARKS = {
       return [px + across[0] * half, py + across[1] * half];
     });
     shape(ctx, [...edge(1, 1), ...edge(-1, 1).reverse()], WATER);
-    shape(ctx, [...edge(1, 0.4), ...edge(-1, 0.4).reverse()], '#d8f5ff', 0.01);
+    shape(ctx, [...edge(1, 0.4), ...edge(-1, 0.4).reverse()], '#e3f3f6', 0.01);
     if (head < 1) return;
     for (let i = 0; i < 7; i += 1) {
       const turn = (i / 7) * Math.PI * 2 + 0.4;
@@ -142,6 +238,81 @@ const MARKS = {
       const r = 8 * (1 - age * 0.6);
       disc(ctx, to[0] + Math.cos(turn) * far, to[1] + Math.sin(turn) * far * 0.8, r, r, i % 2 ? WATER : FOAM, 3);
     }
+  },
+
+  fireballs(ctx, { x, y, age }, body, view, time) {
+    const from = [body.x + body.facing * body.size * 0.28, body.y - body.size * 0.36];
+    const [dx, dy] = [x - from[0], y - 32 - from[1]];
+    for (const [late, side] of [[0, -11], [0.16, 10], [0.32, 0]]) {
+      const share = clamp((age - late) / 0.42);
+      if (share <= 0) continue;
+      if (share < 1) {
+        const lift = side * Math.sin(share * Math.PI);
+        ember(ctx, from[0] + dx * share, from[1] + dy * share + lift, 10, dx, dy, time);
+        continue;
+      }
+      const puff = clamp((age - late - 0.42) / 0.26);
+      ctx.globalAlpha = 1 - puff;
+      for (let i = 0; i < 5; i += 1) {
+        const turn = (i / 5) * Math.PI * 2 + late * 9;
+        disc(ctx, x + Math.cos(turn) * (8 + puff * 28), y - 32 + side * 0.6 + Math.sin(turn) * (8 + puff * 24), 7 * (1 - puff * 0.5), 7 * (1 - puff * 0.5), i % 2 ? GLOW : FIRE, 2.5);
+      }
+      ctx.globalAlpha = 1;
+    }
+  },
+
+  wings(ctx, { x, y, age }, { x: fromX, facing }) {
+    const side = Math.sign(x - fromX) || facing;
+    ctx.globalAlpha = clamp((1 - age) * 2.5);
+    ctx.translate(x, y - 34);
+    ctx.scale(side, 1);
+    // Two crescents of fire, one after the other, sweeping through.
+    for (const [late, tip] of [[0, -0.28], [0.25, 0.28]]) {
+      const share = clamp((age - late) / 0.6);
+      if (share <= 0) continue;
+      ctx.save();
+      ctx.translate(-46 + share * 62, tip * 30);
+      ctx.rotate(tip);
+      for (const [size, fill, width] of [[1, FIRE, 3.5], [0.6, GLOW, 0.01]]) {
+        ctx.beginPath();
+        ctx.moveTo(-8 * size, -46 * size);
+        ctx.quadraticCurveTo(44 * size, 0, -8 * size, 46 * size);
+        ctx.quadraticCurveTo(14 * size, 0, -8 * size, -46 * size);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+        ctx.lineWidth = width;
+        ctx.lineJoin = 'round';
+        ctx.strokeStyle = INK;
+        if (width > 1) ctx.stroke();
+      }
+      ctx.restore();
+    }
+  },
+
+  embers(ctx, { atX, atY, age }) {
+    ctx.globalAlpha = clamp((1 - age) * 2);
+    burst(ctx, atX, atY + 4, age, 52);
+  },
+
+  dive(ctx, { atX, atY, age }) {
+    ctx.globalAlpha = clamp((1 - age) * 2);
+    ctx.beginPath();
+    ctx.ellipse(atX, atY, 30 + age * 62, 15 + age * 34, 0, 0, Math.PI * 2);
+    ctx.lineWidth = 10 * (1 - age) + 1;
+    ctx.strokeStyle = GLOW;
+    ctx.stroke();
+    burst(ctx, atX, atY + 4, age, 78);
+  },
+
+  sun(ctx, { x, y, atX, atY, age }, body, view, time) {
+    const top = cloudAt(atY, view) + 10;
+    // One soft beam that stays and fades: nothing flickers.
+    ctx.globalAlpha = clamp((0.8 - age) * 3) * 0.8;
+    shape(ctx, [[atX - 14, top], [atX + 14, top], [x + 34, y - 4], [x - 34, y - 4]], '#fbe3a4', 0.01);
+    ctx.globalAlpha = clamp((1 - age) * 2);
+    burst(ctx, x, y + 2, age, 60);
+    smallSun(ctx, atX, top, 34 * (1 - age * 0.35), time);
   },
 
   claws(ctx, { x, y, age }, { facing }) {
@@ -167,7 +338,7 @@ const MARKS = {
     for (let i = 0; i < 6; i += 1) {
       const side = (i - 2.5) / 2.5;
       const r = 9 + age * 9 - Math.abs(side) * 3;
-      disc(ctx, atX + side * (30 + age * 34), atY + 4 - age * 12 + (i % 2) * 8, r, r * 0.75, '#ead9bd', 2.5);
+      disc(ctx, atX + side * (30 + age * 34), atY + 4 - age * 12 + (i % 2) * 8, r, r * 0.75, '#e9dcc8', 2.5);
     }
     for (const [dx, dy, r] of ROCKS) {
       const hop = Math.sin(clamp(age * 1.6) * Math.PI) * 16;
@@ -204,7 +375,7 @@ const MARKS = {
     if (age < 0.6) rain(ctx, atX, top + 20, atY, 68, time);
     if (age < 0.62) {
       ctx.globalAlpha = clamp((0.62 - age) * 4);
-      disc(ctx, x, y - 6, 38, 17, '#fff3a6', 3);
+      disc(ctx, x, y - 6, 38, 17, '#f5ecba', 3);
       bolt(ctx, atX, top + 14, x, y - 8);
     }
     ctx.globalAlpha = clamp((1 - age) * 2.2);
@@ -229,7 +400,7 @@ export function drawSplash(ctx, { x, y, age }, scale = 1) {
   ctx.beginPath();
   ctx.ellipse(0, 0, 30 + out * 66, 12 + out * 26, 0, 0, Math.PI * 2);
   ctx.lineWidth = 9 * (1 - age) + 1;
-  ctx.strokeStyle = '#8fdcff';
+  ctx.strokeStyle = '#aedbee';
   ctx.stroke();
   // Low, round-tipped jets: the creature they fall on stays in sight.
   for (const i of [0, 6, 1, 5, 2, 4, 3]) {

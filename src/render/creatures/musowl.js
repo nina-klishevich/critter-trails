@@ -1,11 +1,11 @@
 // Musowl, Riddlewing, Oracrest: an owl with a spiral-patterned face. A round owlet,
 // then a curly-browed flier, then a sage with a fan of spiral feathers.
 
-const PINK = '#f2a5cf';
-const ROSE = '#d9689f';
-const PLUM = '#8a4a8f';
-const CREAM = '#fff1e0';
-const GOLD = '#ffc94d';
+const PINK = '#ecbbd2';
+const ROSE = '#d38cab';
+const PLUM = '#9b6b99';
+const CREAM = '#fcf1e4';
+const GOLD = '#ecc97a';
 
 /** The heart-shaped face with a spiral round each eye. */
 function face(k, x, y, s) {
@@ -15,9 +15,9 @@ function face(k, x, y, s) {
     k.spiral(-11, -1, 13, 2, ROSE, k.line * 0.75, -turn, 5);
     k.spiral(11.5, -1, 12.5, 2, ROSE, k.line * 0.75, turn, 5);
     k.eyes(0.5, -1, 22.5, 6, { iris: PLUM, far: 0.95 });
-    k.drop(0.5, 4 + k.open * 1.5, 9, 5, 180, '#e08a2e');
+    k.drop(0.5, 4 + k.open * 1.5, 9, 5, 180, '#d29b60');
     k.drop(0.5, 3, 9, 6, 180, GOLD);
-    if (k.pose === 'hungry') k.drop(5, 9, 7, 3, 180, '#a9e2ff', { width: k.line * 0.5 });
+    if (k.pose === 'hungry') k.drop(5, 9, 7, 3, 180, '#c1e2f1', { width: k.line * 0.5 });
   }, s);
 }
 

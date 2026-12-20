@@ -1,6 +1,6 @@
 // The two outlined shapes most things on screen are made of.
 
-export const INK = '#2b2f45';
+export const INK = '#4f3b35';
 
 export function disc(ctx, x, y, rx, ry, fill, line = 4, turn = 0) {
   ctx.beginPath();

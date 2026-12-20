@@ -1,16 +1,16 @@
 // Glimsy, Veilwing, Duskmantle: a moth with lantern-lit dusk wings. A fuzzy
 // flutterer, then a trailing veil, then a night sky worn as a cloak.
 
-const LILAC = '#a98be8';
-const PLUM = '#7a58c4';
-const NIGHT = '#4b3a86';
-const FUZZ = '#f3ebff';
-const LIGHT = '#ffe27a';
+const LILAC = '#bba7dd';
+const PLUM = '#957ebe';
+const NIGHT = '#6c5e92';
+const FUZZ = '#f6eef8';
+const LIGHT = '#f1dd9a';
 
 function lantern(k, x, y, r, phase = 0) {
   k.glow(x, y, r * (2 + k.sway(3, 0.2, phase)), LIGHT);
   k.blob(x, y, r, r, LIGHT, { width: k.line * 0.7 });
-  k.spot(x - r * 0.2, y - r * 0.2, r * 0.45, r * 0.45, '#fffbe0');
+  k.spot(x - r * 0.2, y - r * 0.2, r * 0.45, r * 0.45, '#fcf7e4');
 }
 
 const moon = (k, x, y, r, turn) => k.at(x, y, turn, () => k.smooth([[0, -r], [r * 0.2, -r * 0.4], [r * 0.2, r * 0.4], [0, r], [-r * 0.75, r * 0.45], [-r * 0.75, -r * 0.45]], LIGHT, { width: k.line * 0.7 }));
@@ -66,7 +66,7 @@ export const glimsy = [
       k.at(0, hover, 0, () => {
         k.both((side) => k.at(0, 0, k.droop * 6 - k.raise * 5, () => {
           // Trailing veils.
-          k.taper([[14, -30], [26, -22], [27, -12 + k.sway(2.5, 2, side)], [36, -4]], 13, 3, '#c9b4f7');
+          k.taper([[14, -30], [26, -22], [27, -12 + k.sway(2.5, 2, side)], [36, -4]], 13, 3, '#d5c6ec');
           k.smooth([[5, -40], [26, -42], [40, -30], [38, -17], [28, -20], [20, -12], [9, -22]], PLUM, { shade: 4 });
           k.smooth([[5, -52], [18, -74], [38, -83], [50, -74], [46, -62], [49, -50], [36, -46], [30, -37], [14, -38]], LILAC, { shade: 5 });
           moon(k, 36, -63, 9, 24);
@@ -99,7 +99,7 @@ export const glimsy = [
         k.smooth([[0, -58], [17, -56], [30, -38], [37, -14], [38, -2], [28, -6], [20, -1], [10, -6], [-1, -1]], NIGHT, { shade: 6 });
         k.smooth([[0, -56], [10, -50], [15, -32], [16, -12], [9, -5], [-1, -3]], LILAC, { outline: null });
         for (const [x, y, r] of [[24, -32, 3.6], [29, -18, 4.2], [20, -16, 2.6]]) lantern(k, x, y, r, side + x);
-        k.stroke([[10, -50], [15.5, -32], [16, -10]], '#2b2f45', k.line * 0.8);
+        k.stroke([[10, -50], [15.5, -32], [16, -10]], '#4f3b35', k.line * 0.8);
       });
       for (const y of [-40, -29, -18]) k.star(0, y, 4.6, LIGHT, { width: k.line * 0.7 });
       k.fluff(0, -56, 22, 10, 13, FUZZ);

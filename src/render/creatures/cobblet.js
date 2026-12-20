@@ -1,12 +1,12 @@
 // Cobblet, Cragroll, Monolodon: an armadillo plated with cobblestones. A little paved
 // dome, then a rolling crag, then a walking ring of standing stones.
 
-const STONES = ['#b9b5ab', '#a19c92', '#cac5b8', '#938e86'];
-const SKIN = '#d9ab86';
-const BELLY = '#f3d3b3';
-const DEEP = '#6f6a68';
-const MOSS = '#86b65a';
-const RUNE = '#7ff0dc';
+const STONES = ['#c4bfb6', '#b0aaa2', '#d1ccc1', '#a49f97'];
+const SKIN = '#d7b89f';
+const BELLY = '#eed8c2';
+const DEEP = '#87827e';
+const MOSS = '#9bb77c';
+const RUNE = '#a1e4d5';
 
 /** Rows of rounded stones: [y, width of a stone, xs]. */
 function cobbles(k, rows) {
@@ -19,10 +19,10 @@ function head(k, x, y, s) {
   k.at(x, y + k.nod, 0, () => {
     for (const [ex, turn] of [[-7, -24], [5, 8]]) {
       k.drop(ex, -9, 19, 7, turn + Math.sign(turn) * k.droop * 55 + k.sway(2.6, 4, ex), SKIN);
-      k.at(ex, -9, turn + Math.sign(turn) * k.droop * 55 + k.sway(2.6, 4, ex), () => k.drop(0, -3, 12, 3.4, 0, '#f2a79a', { outline: null }));
+      k.at(ex, -9, turn + Math.sign(turn) * k.droop * 55 + k.sway(2.6, 4, ex), () => k.drop(0, -3, 12, 3.4, 0, '#ebbbb0', { outline: null }));
     }
     k.smooth([[-16, 0], [-13, -12], [0, -15], [12, -11], [22, -2], [27, 5], [20, 11], [4, 13], [-12, 10]], SKIN, { shade: 3 });
-    k.eyes(1, -3, 16, 6.2, { iris: '#5b7a4a' });
+    k.eyes(1, -3, 16, 6.2, { iris: '#788c67' });
     k.cheeks(3, 5, 22, 3.6);
     k.blob(26, 4, 3.4, 3, DEEP);
     k.mouth(14, 6, 4);
@@ -36,7 +36,7 @@ function slab(k, x, y, w, h, turn, mark) {
     const m = w * 0.2;
     const y0 = -h * 0.6;
     const marks = [[[0, y0 - m * 1.6], [0, y0 + m * 1.6]], [[-m, y0 + m], [0, y0 - m], [0, y0 - m], [m, y0 + m]], [[-m, y0 - m], [m, y0], [m, y0], [-m, y0 + m]], [[m, y0 - m], [-m, y0 - m], [-m, y0 + m], [m, y0 + m]]];
-    k.stroke(marks[mark % 4], '#3f8f86', k.line * 1.7);
+    k.stroke(marks[mark % 4], '#659b92', k.line * 1.7);
     k.stroke(marks[mark % 4], RUNE, k.line * 0.9);
   });
 }
@@ -88,8 +88,8 @@ export const cobblet = [
       });
       slab(k, -26, -50, 15, 30, -26, 1);
       slab(k, 12, -62, 16, 30, 12, 3);
-      k.leg(-22, -26, 16, '#b98a68', { phase: 0, foot: DEEP });
-      k.leg(18, -26, 16, '#b98a68', { phase: 3.1, foot: DEEP });
+      k.leg(-22, -26, 16, '#bc9d86', { phase: 0, foot: DEEP });
+      k.leg(18, -26, 16, '#bc9d86', { phase: 3.1, foot: DEEP });
       k.smooth([[-38, -22], [-36, -46], [-20, -62], [4, -67], [24, -58], [34, -38], [30, -22], [0, -15]], DEEP);
       slab(k, -8, -59, 19, 37, -6, 0);
       cobbles(k, [[-57, 9, [-15, 12]], [-47, 10, [-25, -8, 8, 23]], [-34, 10.5, [-30, -13, 4, 21]], [-23, 9, [-26, -10, 6, 22]]]);

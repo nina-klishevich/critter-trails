@@ -3,7 +3,9 @@
 // about 100 units tall, standing on y = 0 with up as negative y. Angles are degrees;
 // 0 points a leaf, feather or horn straight up and positive turns it to the right.
 
-export const INK = '#2b2f45';
+import { INK } from '../ink.js';
+
+export { INK };
 
 const TAU = Math.PI * 2;
 const RAD = Math.PI / 180;
@@ -255,7 +257,7 @@ export function createKit(ctx, { time, pose, line }) {
      * Two big eyes centred on (x, y), `gap` apart. The far one, on the right, is a little
      * narrower. `lid` colours closed eyes and brows on dark faces.
      */
-    eyes(x, y, gap, r, { iris = '#4a3a6b', lid = INK, far = 0.86, white = '#ffffff' } = {}) {
+    eyes(x, y, gap, r, { iris = '#6a5c7d', lid = INK, far = 0.86, white = '#ffffff' } = {}) {
       const pairs = [[x - gap / 2, r, -1], [x + gap / 2, r * far, 1]];
       const thick = Math.max(line * 1.05, r * 0.3);
       const blink = pose === 'idle' || pose === 'walk' ? (time + 0.6) % 3.6 < 0.13 : false;
@@ -271,7 +273,7 @@ export function createKit(ctx, { time, pose, line }) {
           k.spot(ex + er * 0.16, y + er * (0.04 + look), er * 0.5, er * tall * 0.56, INK);
           k.spot(ex - er * 0.12, y - er * (0.34 - look), er * 0.3, er * 0.34, '#ffffff');
           k.spot(ex + er * 0.38, y + er * (0.4 + look * 0.6), er * 0.15, er * 0.16, '#ffffff');
-          if (pose === 'sad') k.spot(ex, y + er * 0.95, er * 0.62, er * 0.26, '#a9e2ff');
+          if (pose === 'sad') k.spot(ex, y + er * 0.95, er * 0.62, er * 0.26, '#c1e2f1');
           // Brows: down to the nose in anger, up to it in sorrow.
           const brow = { attack: [-1.5, -0.65], sad: [-1.25, -2.0], hungry: [-1.15, -1.6] }[pose];
           if (brow) k.stroke([[ex + side * er * 1.15, y + er * brow[0]], [ex - side * er * 0.85, y + er * brow[1]]], lid, thick);
@@ -282,23 +284,23 @@ export function createKit(ctx, { time, pose, line }) {
     mouth(x, y, width, { lid = INK } = {}) {
       const w = width;
       const hole = (rx, ry, dy = 0, tongue = true) => {
-        k.form(() => { ctx.moveTo(x - rx, y + dy); ctx.quadraticCurveTo(x, y + dy - ry * 0.25, x + rx, y + dy); ctx.quadraticCurveTo(x + rx * 0.8, y + dy + ry * 1.9, x, y + dy + ry * 1.5); ctx.quadraticCurveTo(x - rx * 0.8, y + dy + ry * 1.9, x - rx, y + dy); ctx.closePath(); }, '#8c2f45', { outline: lid, width: line * 0.85 });
-        if (tongue) k.spot(x, y + dy + ry * 1.05, rx * 0.5, ry * 0.34, '#ff8fa0');
+        k.form(() => { ctx.moveTo(x - rx, y + dy); ctx.quadraticCurveTo(x, y + dy - ry * 0.25, x + rx, y + dy); ctx.quadraticCurveTo(x + rx * 0.8, y + dy + ry * 1.9, x, y + dy + ry * 1.5); ctx.quadraticCurveTo(x - rx * 0.8, y + dy + ry * 1.9, x - rx, y + dy); ctx.closePath(); }, '#9b5663', { outline: lid, width: line * 0.85 });
+        if (tongue) k.spot(x, y + dy + ry * 1.05, rx * 0.5, ry * 0.34, '#f3acb4');
       };
       if (pose === 'happy') hole(w * 1.15, w * 0.95, -w * 0.2);
       else if (pose === 'attack') hole(w * 1.25, w * 1.1, -w * 0.4);
       else if (pose === 'hurt') k.stroke([[x - w, y + w * 0.5], [x - w * 0.5, y - w * 0.3], [x, y + w * 0.6], [x + w * 0.5, y - w * 0.3], [x + w, y + w * 0.5]], lid, line);
       else if (pose === 'hungry') {
-        k.blob(x, y + w * 0.25, w * 0.55, w * 0.62, '#8c2f45', { outline: lid, width: line * 0.85 });
-        k.drop(x + w * 0.75, y + w * 0.1, w * 1.5, w * 0.6, 180, '#a9e2ff', { width: line * 0.5 });
+        k.blob(x, y + w * 0.25, w * 0.55, w * 0.62, '#9b5663', { outline: lid, width: line * 0.85 });
+        k.drop(x + w * 0.75, y + w * 0.1, w * 1.5, w * 0.6, 180, '#c1e2f1', { width: line * 0.5 });
       } else if (pose === 'sad') k.stroke([[x - w * 0.8, y + w * 0.6], [x, y - w * 0.6], [x + w * 0.8, y + w * 0.6]], lid, line);
       else if (pose === 'faint') {
         k.stroke([[x - w * 0.8, y + w * 0.1], [x, y + w * 0.3], [x + w * 0.8, y]], lid, line);
-        k.blob(x + w * 0.35, y + w * 0.65, w * 0.36, w * 0.55, '#ff8fa0', { width: line * 0.7 });
+        k.blob(x + w * 0.35, y + w * 0.65, w * 0.36, w * 0.55, '#f3acb4', { width: line * 0.7 });
       } else k.stroke([[x - w, y - w * 0.15], [x, y + w * 0.95], [x + w, y - w * 0.15]], lid, line);
     },
     /** Rosy cheeks, brighter when happy. */
-    cheeks(x, y, gap, r, color = '#ff9aa8') {
+    cheeks(x, y, gap, r, color = '#f4b4ba') {
       const was = ctx.globalAlpha;
       ctx.globalAlpha = was * (pose === 'happy' ? 0.95 : 0.6);
       k.spot(x - gap / 2, y, r, r * 0.68, color);

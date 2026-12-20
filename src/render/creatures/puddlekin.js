@@ -1,25 +1,25 @@
 // Puddlekin, Rivulet, Torrentusk: an otter with a river-shell collar. A pup on its
 // haunches, then a long sleek swimmer, then a tusked giant in a ruff of fan shells.
 
-const BLUE = '#58b7ee';
-const DEEP = '#23969c';
-const PALE = '#e4f6ff';
-const NAVY = '#2c4a78';
-const INKY = '#3a5a86';
-const WEED = '#5fbf7a';
-const SHELLS = ['#ffd9a0', '#ffb7b0', '#fff3dc'];
+const BLUE = '#85bddc';
+const DEEP = '#50a0a2';
+const PALE = '#ecf4f7';
+const NAVY = '#546887';
+const INKY = '#607592';
+const WEED = '#85be91';
+const SHELLS = ['#f5dbb6', '#f7c8c1', '#fbf2e1'];
 
 /** A coiled river snail shell. */
 function snail(k, x, y, r, fill) {
   k.blob(x, y, r, r * 0.95, fill);
-  k.spiral(x, y, r * 0.66, 1.5, '#a8625a', k.line * 0.65);
+  k.spiral(x, y, r * 0.66, 1.5, '#af827a', k.line * 0.65);
 }
 
 /** A ribbed fan shell opening along `turn`. */
 function fanShell(k, x, y, size, turn, fill) {
   k.at(x, y, turn, () => {
     k.smooth([[0, 2], [-size * 0.5, -size * 0.4], [-size * 0.56, -size * 0.8], [-size * 0.2, -size], [size * 0.2, -size], [size * 0.56, -size * 0.8], [size * 0.5, -size * 0.4]], fill);
-    for (const s of [-0.28, 0, 0.28]) k.stroke([[0, -size * 0.12], [s * size, -size * 0.78]], '#c07a6a', k.line * 0.6);
+    for (const s of [-0.28, 0, 0.28]) k.stroke([[0, -size * 0.12], [s * size, -size * 0.78]], '#c29588', k.line * 0.6);
   });
 }
 
@@ -31,9 +31,9 @@ function head(k, x, y, s, { tusks = false, sprig = true } = {}) {
     for (const ex of [-17, 16]) k.blob(ex, -11 + k.droop * 5, 6, 6, DEEP);
     if (sprig) for (const [turn, long] of [[-46, 13], [-8, 17], [30, 13]]) weed(k, -2, -16, long, turn - k.droop * 20, turn);
     k.smooth([[-23, 2], [-19, -13], [-3, -20], [13, -17], [22, -5], [21, 8], [6, 16], [-14, 14]], BLUE, { shade: 4 });
-    if (tusks) for (const [tx, turn] of [[2, 190], [14, 172]]) k.drop(tx, 8, 21, 5.5, turn, '#fffdf2', { bend: turn > 180 ? -2 : 2 });
+    if (tusks) for (const [tx, turn] of [[2, 190], [14, 172]]) k.drop(tx, 8, 21, 5.5, turn, '#fefaf1', { bend: turn > 180 ? -2 : 2 });
     k.smooth([[-7, 5], [-3, -2], [6, -3], [15, -3], [20, 4], [16, 11], [6, 12], [-4, 11]], PALE, { width: k.line * 0.7 });
-    k.eyes(3, -6, 20, 6.6, { iris: '#1f6f9e' });
+    k.eyes(3, -6, 20, 6.6, { iris: '#4d84a3' });
     k.cheeks(0, 3, 34, 4);
     k.smooth([[3, -2.5], [8, -4], [13, -2.5], [8, 2]], NAVY, { width: k.line * 0.6 });
     k.mouth(8, 6, 4.2);
@@ -68,7 +68,7 @@ export const puddlekin = [
       // A row of water drops for a back fin.
       k.leg(-16, -20, 8, DEEP, { phase: 0 });
       k.leg(16, -22, 8, DEEP, { phase: 3.1 });
-      [[-30, -34, -34], [-18, -40, -22], [-6, -43, -14], [5, -46, -8]].forEach(([x, y, turn], i) => k.drop(x, y, 18, 8, turn + k.sway(3, 5, i) - k.droop * 25, '#a6e3ff'));
+      [[-30, -34, -34], [-18, -40, -22], [-6, -43, -14], [5, -46, -8]].forEach(([x, y, turn], i) => k.drop(x, y, 18, 8, turn + k.sway(3, 5, i) - k.droop * 25, '#bfe2f1'));
       k.smooth([[-32, -22], [-26, -36], [-6, -41], [10, -50], [24, -48], [28, -32], [16, -18], [-8, -15], [-26, -14]], BLUE, { shade: 5 });
       k.smooth([[22, -44], [27, -34], [16, -21], [-6, -17], [4, -24], [14, -32]], PALE, { outline: null });
       k.leg(-23, -18, 9, BLUE, { phase: 3.1, foot: DEEP });
@@ -92,7 +92,7 @@ export const puddlekin = [
       k.foot(-14, -6, 15, 7, DEEP, 0);
       k.smooth([[-31, -18], [-29, -42], [-16, -62], [8, -68], [28, -56], [35, -34], [32, -12], [14, -4], [-14, -4]], BLUE, { shade: 7 });
       k.smooth([[-8, -12], [-8, -34], [6, -48], [22, -42], [27, -22], [18, -8], [4, -6]], PALE, { outline: null });
-      for (const y of [-14, -22]) k.stroke([[-3, y], [9, y + 3.5], [22, y]], '#a9d8ee', k.line * 0.8);
+      for (const y of [-14, -22]) k.stroke([[-3, y], [9, y + 3.5], [22, y]], '#bfdae5', k.line * 0.8);
       k.foot(20, -6, 15, 7, DEEP, 3.1);
       const up = k.raise * 20;
       k.tube([[-25, -46], [-36, -34 - up * 0.5], [-33, -21 - up]], 12, BLUE);

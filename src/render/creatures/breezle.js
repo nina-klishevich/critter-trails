@@ -1,11 +1,11 @@
 // Breezle, Galefin, Stormcrest: a seahorse drifting on ribbon fins. A curl with two
 // streamers, then a ribbon dancer, then a storm rider with a ruff of cloud.
 
-const MINT = '#7fe0d2';
-const TEAL = '#35b3a6';
-const SAND = '#fff0d0';
-const CORAL = '#ff9f8c';
-const PEACH = '#ffcdb0';
+const MINT = '#a0d9cd';
+const TEAL = '#60b6aa';
+const SAND = '#faefd8';
+const CORAL = '#f3b6a7';
+const PEACH = '#f7d6c1';
 const CLOUD = '#f4fbff';
 
 /** A ribbon fin rippling behind the body, from (x, y) towards `angle`. */
@@ -27,14 +27,14 @@ function head(k, x, y, s, crest) {
     k.blob(29.5, 4.5, 2.4, 5.2, CORAL);
     k.smooth([[-16, 2], [-14, -11], [0, -16], [13, -11], [17, 2], [8, 12], [-8, 12]], MINT, { shade: 4 });
     k.cheeks(2, 7, 22, 3.8);
-    k.eyes(3, -2, 16, 6.8, { iris: '#1d7f86' });
+    k.eyes(3, -2, 16, 6.8, { iris: '#498f91' });
     // The mouth sits at the tip of the snout.
-    if (k.open > 0.2) k.blob(30, 4.5, 1.6 + k.open * 0.6, 2.4 + k.open * 1.8, '#8c2f45', { width: k.line * 0.7 });
+    if (k.open > 0.2) k.blob(30, 4.5, 1.6 + k.open * 0.6, 2.4 + k.open * 1.8, '#9b5663', { width: k.line * 0.7 });
     else k.stroke([[18, 9.5], [21, 11.5 - k.droop * 4], [24, 10]]);
   }, s);
 }
 
-const ridges = (k, list) => list.forEach(([x, y, w]) => k.stroke([[x - w, y - 1], [x, y + 2], [x + w, y - 1]], '#e0b98a', k.line * 0.8));
+const ridges = (k, list) => list.forEach(([x, y, w]) => k.stroke([[x - w, y - 1], [x, y + 2], [x + w, y - 1]], '#dcc2a3', k.line * 0.8));
 
 export const breezle = [
   {
@@ -83,7 +83,7 @@ export const breezle = [
         k.smooth([[10, -72], [20, -60], [17, -46], [8, -33], [1, -32], [7, -50]], SAND, { outline: null });
         ridges(k, [[14, -58, 5], [13, -50, 5], [10, -42, 5], [6, -35, 4]]);
         // A gust mark on the flank and a big side fin.
-        k.spiral(-7, -50, 7, 1.6, '#bff5ec', k.line * 1.1, k.t * 1.5);
+        k.spiral(-7, -50, 7, 1.6, '#d0efe7', k.line * 1.1, k.t * 1.5);
         k.plume(-2, -38, 25, 10, 222 + k.sway(5, 10) + k.raise * 44, CORAL);
         k.fluff(5, -70, 23, 10, 11, CLOUD, { shade: 3 });
         head(k, 10, -83, 1.06, () => {

@@ -1,9 +1,9 @@
-// Title screen: continue, begin again after a confirmation, or play with a friend.
+// Title screen: continue, begin again after a confirmation, play with a friend, or see the owls in 3D.
 
 import { activeCreature, newGame } from '../core/progress.js';
 import { COUNT_WORD, SPECIES, stageName } from '../data/species.js';
 import { drawCreature } from '../render/creature.js';
-import { drawButton, drawPanel, drawText, inBox } from '../render/scene.js';
+import { INK, drawButton, drawPanel, drawText, inBox } from '../render/scene.js';
 
 /** The one place the game's title is written. manifest.webmanifest repeats it: change both. */
 export const GAME_TITLE = 'Critter Trails';
@@ -27,6 +27,7 @@ export function createTitleScreen(app) {
       third: button(2),
       yes: { ...button(1, -185) },
       no: { ...button(1, 185) },
+      owls: { x: width - 218, y: 18, w: 200, h: 64 },
     };
   }
 
@@ -45,14 +46,14 @@ export function createTitleScreen(app) {
     },
     draw(ctx) {
       const { width, height } = app.size;
-      const { first, second, third, yes, no } = boxes();
-      ctx.fillStyle = '#8edaf5';
+      const { first, second, third, yes, no, owls } = boxes();
+      ctx.fillStyle = '#cfe5ea';
       ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = '#a9df72';
+      ctx.fillStyle = '#c3d8a4';
       ctx.beginPath();
       ctx.ellipse(width / 2, height * 1.12, width * 0.85, height * 0.42, 0, 0, Math.PI * 2);
       ctx.fill();
-      drawText(ctx, GAME_TITLE, width / 2, height * 0.2, { size: 92, color: '#ffd65c', outline: '#2b2f45' });
+      drawText(ctx, GAME_TITLE, width / 2, height * 0.2, { size: 92, color: '#f6d38b', outline: INK });
       drawText(ctx, `Raise them. Battle with them. Find all ${COUNT_WORD}.`, width / 2, height * 0.32, { size: 26 });
       PARADE.forEach((id, i) => {
         const x = width * [0.1, 0.22, 0.78, 0.9][i];
@@ -63,26 +64,28 @@ export function createTitleScreen(app) {
         drawPanel(ctx, { x: width / 2 - 400, y: first.y - 60, w: 800, h: 260 });
         drawText(ctx, 'Start over?', width / 2, first.y - 15, { size: 36 });
         drawText(ctx, 'All your creatures and progress will be gone.', width / 2, first.y + 35, { size: 24, weight: 600 });
-        drawButton(ctx, yes, 'Yes, start over', { fill: '#ff9b8e' });
-        drawButton(ctx, no, 'No, keep playing', { fill: '#9be08a' });
+        drawButton(ctx, yes, 'Yes, start over', { fill: '#eaa499' });
+        drawButton(ctx, no, 'No, keep playing', { fill: '#b9d6a8' });
       } else if (app.state) {
         drawButton(ctx, first, `Continue with ${stageName(activeCreature(app.state))}`, { size: 26 });
         drawButton(ctx, second, 'Start over', { fill: '#ffffff' });
-        drawButton(ctx, third, 'Play with a friend', { fill: '#b9e3ff' });
+        drawButton(ctx, third, 'Play with a friend', { fill: '#bfd9e6' });
       } else {
         drawButton(ctx, first, 'New game');
-        drawButton(ctx, second, 'Play with a friend', { fill: '#b9e3ff' });
+        drawButton(ctx, second, 'Play with a friend', { fill: '#bfd9e6' });
       }
+      if (!confirming) drawButton(ctx, owls, 'Owls in 3D', { fill: '#f6c3a0', size: 24 });
       if (!fromHomeScreen()) {
         drawText(ctx, 'Before you start: tap Share, then Add to Home Screen, and play from the new icon.', width / 2, height - 26, { size: 18, weight: 600 });
       }
     },
     tap(x, y) {
-      const { first, second, third, yes, no } = boxes();
+      const { first, second, third, yes, no, owls } = boxes();
       if (confirming) {
         if (inBox(x, y, yes)) begin();
         else if (inBox(x, y, no)) confirming = false;
-      } else if (inBox(x, y, first)) {
+      } else if (inBox(x, y, owls)) app.go('viewer');
+      else if (inBox(x, y, first)) {
         if (app.state) app.go('play');
         else begin();
       } else if (app.state && inBox(x, y, second)) confirming = true;

@@ -205,9 +205,9 @@ export function createCampScreen(app) {
       const cx = middle();
       const { feed, pet, play, back, list } = boxes();
 
-      ctx.fillStyle = '#fff0c4';
+      ctx.fillStyle = '#fdf0d3';
       ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = '#b8e38a';
+      ctx.fillStyle = '#c3d8a4';
       ctx.beginPath();
       ctx.ellipse(cx, height * 0.9, zoneW() * 0.62, height * 0.3, 0, 0, Math.PI * 2);
       ctx.fill();
@@ -220,13 +220,13 @@ export function createCampScreen(app) {
       drawText(ctx, stageName(creature), 38, 44, { size: 26, align: 'left', maxWidth: 220 });
       drawStageDots(ctx, creature.stage, 318, 44);
       const barW = Math.min(380, zoneW() - 36) - 40;
-      drawBar(ctx, { x: 38, y: 66, w: barW, h: 24, value: creature.food / 100, color: '#ff9f7a', label: `Food ${Math.round(creature.food)}%` });
-      drawBar(ctx, { x: 38, y: 96, w: barW, h: 24, value: creature.mood / 100, color: '#f7a6d0', label: `Mood ${Math.round(creature.mood)}%` });
+      drawBar(ctx, { x: 38, y: 66, w: barW, h: 24, value: creature.food / 100, color: '#f0ab90', label: `Food ${Math.round(creature.food)}%` });
+      drawBar(ctx, { x: 38, y: 96, w: barW, h: 24, value: creature.mood / 100, color: '#eab8c4', label: `Mood ${Math.round(creature.mood)}%` });
       const needed = pointsNeeded(creature.stage);
       drawBar(ctx, {
         x: 38, y: 126, w: barW, h: 24,
         value: needed ? creature.points / needed : 1,
-        color: '#ffb84d',
+        color: '#efc27c',
         label: needed ? `Evolution ${Math.floor(creature.points)} / ${needed}` : 'Fully evolved',
       });
 
@@ -239,13 +239,13 @@ export function createCampScreen(app) {
 
       if (game) {
         drawBall(ctx, game);
-        drawBar(ctx, { x: cx - 140, y: groundY + 40, w: 280, h: 22, value: game.left / ROUND_TIME, color: '#7ec8ff', label: 'Time' });
+        drawBar(ctx, { x: cx - 140, y: groundY + 40, w: 280, h: 22, value: game.left / ROUND_TIME, color: '#a9cfe0', label: 'Time' });
       } else {
         const locked = handOver !== null;
-        drawButton(ctx, feed, 'Feed', { fill: locked ? '#d8d8d8' : '#ffb27a' });
-        drawButton(ctx, pet, 'Pet', { fill: locked ? '#d8d8d8' : '#f7a6d0' });
-        drawButton(ctx, play, 'Play ball', { fill: locked ? '#d8d8d8' : '#9fd8ff', size: 26 });
-        drawButton(ctx, back, 'Back outside', { fill: '#9be08a' });
+        drawButton(ctx, feed, 'Feed', { fill: locked ? '#e3dbd1' : '#f6c3a0' });
+        drawButton(ctx, pet, 'Pet', { fill: locked ? '#e3dbd1' : '#eab8c4' });
+        drawButton(ctx, play, 'Play ball', { fill: locked ? '#e3dbd1' : '#bfd9e6', size: 26 });
+        drawButton(ctx, back, 'Back outside', { fill: '#b9d6a8' });
       }
 
       // Words for what it needs, or what just happened; last, so that nothing covers them
@@ -256,8 +256,8 @@ export function createCampScreen(app) {
         const set = REACTIONS[reaction.kind];
         if (set) line = { text: reaction.gained > 0 ? set.say : `${stageName(creature)} ${set.none}`, color: INK };
       }
-      if (!line && lacking === 'food') line = { text: `${stageName(creature)} is hungry. Give it some food!`, color: '#d4402f' };
-      if (!line && lacking === 'mood') line = { text: `${stageName(creature)} is sad. Pet it or play ball!`, color: '#d4402f' };
+      if (!line && lacking === 'food') line = { text: `${stageName(creature)} is hungry. Give it some food!`, color: '#b9493a' };
+      if (!line && lacking === 'mood') line = { text: `${stageName(creature)} is sad. Pet it or play ball!`, color: '#b9493a' };
       if (!line && game) line = { text: `Tap the ball! Taps: ${game.hits}`, color: INK };
       if (line) drawText(ctx, line.text, cx, 210, { size: 30, color: line.color, outline: '#ffffff', maxWidth: zoneW() - 60 });
       if (lacking && !game) {
@@ -270,7 +270,7 @@ export function createCampScreen(app) {
       app.state.roster.forEach((one2, index) => {
         const box = rowBox(index);
         const active = one2.speciesId === app.state.activeId;
-        drawPanel(ctx, box, { fill: active ? '#ffe99a' : '#ffffff', radius: 18, line: active ? 5 : 3 });
+        drawPanel(ctx, box, { fill: active ? '#fbe7b8' : '#ffffff', radius: 18, line: active ? 5 : 3 });
         const target = pointsNeeded(one2.stage);
         // In a tile the name, dots and bar are stacked beside the drawing; in a row they stand side by side.
         const at = box.tile
@@ -283,7 +283,7 @@ export function createCampScreen(app) {
         drawStageDots(ctx, one2.stage, at.dotsX, at.dotsY, 6);
         drawBar(ctx, {
           x: at.barX, y: at.barY, w: at.barW, h: 22,
-          value: target ? one2.points / target : 1, color: '#ffb84d', label: target ? `${Math.floor(one2.points)}/${target}` : 'Evolved',
+          value: target ? one2.points / target : 1, color: '#efc27c', label: target ? `${Math.floor(one2.points)}/${target}` : 'Evolved',
         });
       });
     },
@@ -313,7 +313,7 @@ export function createCampScreen(app) {
 }
 
 function drawBall(ctx, { ball, field: area }) {
-  ctx.fillStyle = 'rgba(43,47,69,0.12)';
+  ctx.fillStyle = 'rgba(79,59,53,0.12)';
   ctx.beginPath();
   ctx.ellipse(ball.x, area.y + area.h + 8, BALL_RADIUS * 0.8, 10, 0, 0, Math.PI * 2);
   ctx.fill();
@@ -326,9 +326,9 @@ function drawBall(ctx, { ball, field: area }) {
   ctx.fill();
   ctx.save();
   ctx.clip();
-  ctx.fillStyle = '#ff6b6b';
+  ctx.fillStyle = '#ef9290';
   ctx.fillRect(-BALL_RADIUS, -BALL_RADIUS, BALL_RADIUS * 2, BALL_RADIUS * 0.7);
-  ctx.fillStyle = '#4fa8f0';
+  ctx.fillStyle = '#7fb3dc';
   ctx.fillRect(-BALL_RADIUS, BALL_RADIUS * 0.3, BALL_RADIUS * 2, BALL_RADIUS);
   ctx.restore();
   ctx.lineWidth = 5;
@@ -352,14 +352,14 @@ function drawShow(ctx, { kind, age }, x, groundY, size) {
       const by = groundY - size * 1.15 + fall * size * 0.7;
       ctx.beginPath();
       ctx.arc(bx, by, 17, 0, Math.PI * 2);
-      ctx.fillStyle = '#e8453c';
+      ctx.fillStyle = '#d9746b';
       ctx.fill();
       ctx.lineWidth = 4;
       ctx.strokeStyle = INK;
       ctx.stroke();
       ctx.beginPath();
       ctx.ellipse(bx + 6, by - 18, 9, 5, -0.6, 0, Math.PI * 2);
-      ctx.fillStyle = '#5fce62';
+      ctx.fillStyle = '#8cc07c';
       ctx.fill();
       ctx.stroke();
     }
@@ -377,7 +377,7 @@ function drawHeart(ctx, x, y, r) {
   ctx.moveTo(x, y + r);
   ctx.bezierCurveTo(x - r * 2, y - r * 0.2, x - r * 0.6, y - r * 1.6, x, y - r * 0.5);
   ctx.bezierCurveTo(x + r * 0.6, y - r * 1.6, x + r * 2, y - r * 0.2, x, y + r);
-  ctx.fillStyle = '#ff6fa5';
+  ctx.fillStyle = '#f095b4';
   ctx.fill();
   ctx.lineWidth = 3;
   ctx.strokeStyle = INK;

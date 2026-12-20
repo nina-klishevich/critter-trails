@@ -2,12 +2,13 @@
 
 import { decay } from './core/progress.js';
 import { load, save } from './core/storage.js';
-import { drawText } from './render/scene.js';
+import { INK, drawText } from './render/scene.js';
 import { createTitleScreen } from './ui/title.js';
 import { createPlayScreen } from './ui/play.js';
 import { createCampScreen } from './ui/camp.js';
 import { createFriendScreen } from './ui/friend.js';
 import { createCelebrationScreen } from './ui/celebration.js';
+import { createViewerScreen } from './ui/viewer.js';
 
 const STEP = 1 / 60; // the rules always advance in steps of this length
 const MOST_STEPS = 6; // after a hiccup, slow down rather than leap ahead
@@ -33,7 +34,7 @@ const app = {
     app.state = state;
     save(storage, state, Date.now());
   },
-  /** Shows another screen: 'title', 'play', 'camp', 'friend' or 'celebration'. */
+  /** Shows another screen: 'title', 'play', 'camp', 'friend', 'viewer' or 'celebration'. */
   go(name, params = {}) {
     current?.leave();
     current = screens[name];
@@ -51,6 +52,7 @@ const screens = {
   camp: createCampScreen(app),
   friend: createFriendScreen(app),
   celebration: createCelebrationScreen(app),
+  viewer: createViewerScreen(app),
 };
 
 let scale = 1;
@@ -65,17 +67,17 @@ const isPortrait = () => app.size.height > app.size.width;
 
 function drawTurnMessage() {
   const { width, height } = app.size;
-  ctx.fillStyle = '#8edaf5';
+  ctx.fillStyle = '#cfe5ea';
   ctx.fillRect(0, 0, width, height);
   ctx.save();
   ctx.translate(width / 2, height * 0.4);
   ctx.rotate(Math.sin(performance.now() / 600) * 0.4 - 0.8);
   ctx.beginPath();
   ctx.roundRect(-60, -85, 120, 170, 16);
-  ctx.fillStyle = '#fffaf0';
+  ctx.fillStyle = '#fff8ec';
   ctx.fill();
   ctx.lineWidth = 8;
-  ctx.strokeStyle = '#2b2f45';
+  ctx.strokeStyle = INK;
   ctx.stroke();
   ctx.restore();
   drawText(ctx, 'Please turn your iPad sideways', width / 2, height * 0.62, { size: 36, maxWidth: width - 40 });

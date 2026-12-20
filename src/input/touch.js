@@ -9,6 +9,8 @@
 // }] }
 // Coordinates are CSS pixels, as in `app.size`.
 
+import { INK } from '../render/ink.js';
+
 const KEYS_ONE = [{
   up: ['KeyW', 'ArrowUp'], down: ['KeyS', 'ArrowDown'], left: ['KeyA', 'ArrowLeft'], right: ['KeyD', 'ArrowRight'],
   quick: ['KeyJ', 'Space'], special: ['KeyK'],
@@ -117,7 +119,7 @@ export function createControls(canvas, layout) {
     ctx.globalAlpha = 0.92;
     ctx.beginPath();
     ctx.arc(x, y, held ? r * 0.94 : r, 0, Math.PI * 2);
-    ctx.fillStyle = cooling > 0 ? '#b9c3cc' : color;
+    ctx.fillStyle = cooling > 0 ? '#d3cbc3' : color;
     ctx.fill();
     if (cooling > 0) {
       ctx.beginPath();
@@ -132,9 +134,9 @@ export function createControls(canvas, layout) {
     ctx.beginPath();
     ctx.arc(x, y, held ? r * 0.94 : r, 0, Math.PI * 2);
     ctx.lineWidth = 5;
-    ctx.strokeStyle = '#2b2f45';
+    ctx.strokeStyle = INK;
     ctx.stroke();
-    ctx.fillStyle = '#2b2f45';
+    ctx.fillStyle = INK;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     const words = label.split(' ');
@@ -163,12 +165,12 @@ export function createControls(canvas, layout) {
         ctx.fillStyle = '#ffffff';
         ctx.fill();
         ctx.lineWidth = 4;
-        ctx.strokeStyle = '#2b2f45';
+        ctx.strokeStyle = INK;
         ctx.stroke();
         ctx.globalAlpha = 0.9;
         ctx.beginPath();
         ctx.arc(knob.x, knob.y, parts.stick.r * 0.45, 0, Math.PI * 2);
-        ctx.fillStyle = '#fff6d8';
+        ctx.fillStyle = '#fff3da';
         ctx.fill();
         ctx.stroke();
         for (const part of ['quick', 'special']) {

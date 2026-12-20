@@ -11,7 +11,7 @@ import { SPECIES } from '../data/species.js';
 
 export const LAST_STAGE = 3;
 const POINTS_NEEDED = { 1: 100, 2: 200 };
-const WIN_POINTS = { 1: 20, 2: 30, 3: 45, 4: 60 };
+const WIN_POINTS = { 1: 20, 2: 30, 3: 45, 4: 60, 5: 75, 6: 90 };
 const LOSS_SHARE = 0.15;
 const CARE = {
   feed: { need: 'food', amount: 30 },
@@ -106,8 +106,8 @@ function addPoints(state, gained, rng) {
   return { state: next, events };
 }
 
-/** A fight won against a trainer of `strength` 1..4. */
-export const applyWin = (state, strength, rng) => addPoints(state, WIN_POINTS[limit(Math.round(strength), 1, 4)], rng);
+/** A fight won against a trainer of `strength` 1..6. */
+export const applyWin = (state, strength, rng) => addPoints(state, WIN_POINTS[limit(Math.round(strength), 1, 6)], rng);
 
 /** `action` is 'feed', 'pet' or 'play'. Only what was really missing is restored and scored. */
 export function applyCare(state, action, rng) {

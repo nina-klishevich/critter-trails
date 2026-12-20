@@ -16,8 +16,8 @@ const COUNTDOWN = 3;
 const FINISH_PAUSE = 1.6; // the beaten creature falls before the result covers it
 const EFFECT_TIME = 0.8;
 const SIDES = [
-  { label: 'Player 1', fill: '#e3f1ff', color: '#3f86d8' },
-  { label: 'Player 2', fill: '#ffe9e6', color: '#e2564b' },
+  { label: 'Player 1', fill: '#e4eef1', color: '#4a7896' },
+  { label: 'Player 2', fill: '#fae6df', color: '#b45a4c' },
 ];
 
 export function createFriendScreen(app) {
@@ -184,7 +184,7 @@ export function createFriendScreen(app) {
       }
       if (phase === 'countdown') {
         const left = Math.max(1, Math.ceil(COUNTDOWN - clock));
-        drawText(ctx, String(left), width / 2, height * 0.4, { size: 150, color: '#ffd65c', outline: INK });
+        drawText(ctx, String(left), width / 2, height * 0.4, { size: 150, color: '#f6d38b', outline: INK });
         drawText(ctx, 'Get ready!', width / 2, height * 0.4 - 110, { size: 36, outline: '#ffffff' });
       } else if (phase === 'fight') {
         drawButton(ctx, boxes().leave, 'Leave', { fill: '#ffffff', size: 22 });
@@ -230,7 +230,7 @@ export function createFriendScreen(app) {
   function drawPick(ctx) {
     const { width, height } = app.size;
     const { tile, ready: readyBoxes, back } = boxes();
-    ctx.fillStyle = '#8edaf5';
+    ctx.fillStyle = '#cfe5ea';
     ctx.fillRect(0, 0, width, height);
     const shown = stage();
     [0, 1].forEach((side) => {
@@ -246,7 +246,7 @@ export function createFriendScreen(app) {
       list.forEach((one, index) => {
         const box = tile(side, index);
         const chosen = one.speciesId === picks[side];
-        drawPanel(ctx, box, { fill: chosen ? '#ffe99a' : '#ffffff', radius: 18, line: chosen ? 6 : 3 });
+        drawPanel(ctx, box, { fill: chosen ? '#fbe7b8' : '#ffffff', radius: 18, line: chosen ? 6 : 3 });
         drawCreature(ctx, one.speciesId, one.stage, {
           x: box.x + 52, y: box.y + box.h - 10, size: Math.min(80, box.h - 16), facing: side === 0 ? 1 : -1, time, pose: chosen ? 'happy' : 'idle',
         });
@@ -254,7 +254,7 @@ export function createFriendScreen(app) {
         drawStageDots(ctx, one.stage, box.x + 112, box.y + box.h / 2 + 16, 6);
       });
       drawButton(ctx, readyBoxes[side], ready[side] ? 'Ready! (tap to undo)' : 'Ready', {
-        fill: ready[side] ? '#9be08a' : '#ffd65c', size: ready[side] ? 22 : 30,
+        fill: ready[side] ? '#b9d6a8' : '#f6d38b', size: ready[side] ? 22 : 30,
       });
     });
     drawButton(ctx, back, 'Back', { fill: '#ffffff', size: 24 });
@@ -266,14 +266,14 @@ export function createFriendScreen(app) {
   function drawResult(ctx) {
     const { width, height } = app.size;
     const { again, exit } = boxes();
-    ctx.fillStyle = 'rgba(43, 47, 69, 0.5)';
+    ctx.fillStyle = 'rgba(79, 59, 53, 0.5)';
     ctx.fillRect(0, 0, width, height);
     drawPanel(ctx, { x: width / 2 - 400, y: height * 0.12, w: 800, h: height * 0.6 }, { radius: 34 });
     const fighter = match.fighters[winner];
     drawText(ctx, `${SIDES[winner].label} wins!`, width / 2, height * 0.2, { size: 52, color: SIDES[winner].color });
     drawCreature(ctx, fighter.speciesId, fighter.stage, { x: width / 2, y: height * 0.5, size: 190, facing: 1, time, pose: 'happy' });
     drawText(ctx, `${stageName(fighter)} is the champion.`, width / 2, height * 0.545, { size: 26 });
-    drawButton(ctx, again, 'Rematch', { fill: '#9be08a' });
+    drawButton(ctx, again, 'Rematch', { fill: '#b9d6a8' });
     drawButton(ctx, exit, 'Leave', { fill: '#ffffff' });
   }
 }

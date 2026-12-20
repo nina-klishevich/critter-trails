@@ -13,9 +13,10 @@ import { cobblet } from './creatures/cobblet.js';
 import { breezle } from './creatures/breezle.js';
 import { nippet } from './creatures/nippet.js';
 import { scintillo } from './creatures/scintillo.js';
+import { tizzo } from './creatures/tizzo.js';
 
 /** Each stage is { box: [left, top, right, bottom] in its own units, draw(kit) }. */
-const CREATURES = { fernip, cindle, puddlekin, fizzbug, glimsy, musowl, scruffet, cobblet, breezle, nippet, scintillo };
+const CREATURES = { fernip, cindle, puddlekin, fizzbug, glimsy, musowl, scruffet, cobblet, breezle, nippet, scintillo, tizzo };
 /** Share of the box a stage fills; the rest is room to hop and lunge. */
 const FILL = [0.76, 0.84, 0.91];
 const LINE = 0.023;
@@ -58,7 +59,7 @@ function drawMood(ctx, pose, time, top) {
       const rise = (time * 0.8 + start) % 1;
       ctx.globalAlpha = alpha * Math.min(1, (1 - rise) * 2.5);
       heart(ctx, x, -0.62 - rise * 0.28, 0.05);
-      ctx.fillStyle = '#ff6f91';
+      ctx.fillStyle = '#f095a7';
       ctx.fill();
       ctx.stroke();
     }
@@ -74,7 +75,7 @@ function drawMood(ctx, pose, time, top) {
     }
     ctx.stroke();
   } else if (pose === 'hurt') {
-    ctx.strokeStyle = '#ff5a4f';
+    ctx.strokeStyle = '#ec857b';
     ctx.lineWidth = 0.028;
     ctx.beginPath();
     for (const [x, y, dx, dy] of [[0.4, -0.66, 0.06, -0.05], [0.42, -0.54, 0.055, 0], [0.4, -0.42, 0.06, 0.05]]) {
@@ -96,13 +97,13 @@ function drawMood(ctx, pose, time, top) {
   } else if (pose === 'sad') {
     // A small rain cloud of its own.
     const y = Math.max(-0.9, -top - 0.02);
-    ctx.fillStyle = '#b9c3d6';
+    ctx.fillStyle = '#c8ccd5';
     ctx.beginPath();
     ctx.ellipse(-0.35, y, 0.1, 0.05, 0, 0, Math.PI * 2);
     ctx.ellipse(-0.36, y - 0.035, 0.055, 0.05, 0, 0, Math.PI * 2);
     ctx.stroke();
     ctx.fill();
-    ctx.strokeStyle = '#4f9fe0';
+    ctx.strokeStyle = '#7dacd1';
     ctx.lineWidth = 0.022;
     ctx.beginPath();
     for (const i of [0, 1, 2]) {
@@ -118,7 +119,7 @@ function drawMood(ctx, pose, time, top) {
 function drawDizzyStars(ctx, time, share) {
   ctx.lineWidth = 0.014;
   ctx.strokeStyle = INK;
-  ctx.fillStyle = '#ffdb4d';
+  ctx.fillStyle = '#ecd47a';
   for (let i = 0; i < 3; i += 1) {
     const a = time * 3 + (i * Math.PI * 2) / 3;
     const [x, y] = [-0.3 + Math.cos(a) * 0.13, -0.88 + Math.sin(a) * 0.04];

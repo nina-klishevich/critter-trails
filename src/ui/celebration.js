@@ -4,10 +4,10 @@ import { LAST_STAGE } from '../core/progress.js';
 import { COUNT_WORD, SPECIES } from '../data/species.js';
 import { drawCreature } from '../render/creature.js';
 import {
-  drawButton, drawStageDots, drawText, inBox,
+  INK, drawButton, drawStageDots, drawText, inBox,
 } from '../render/scene.js';
 
-const COLORS = ['#ff6b6b', '#ffd65c', '#5fce62', '#4fa8f0', '#b07be0', '#ff9f43'];
+const COLORS = ['#ef9290', '#f6d38b', '#8cc07c', '#7fb3dc', '#bd9bd6', '#ebae73'];
 const CONFETTI = 60;
 
 export function createCelebrationScreen(app) {
@@ -23,7 +23,7 @@ export function createCelebrationScreen(app) {
     },
     draw(ctx) {
       const { width, height } = app.size;
-      ctx.fillStyle = '#ffe99a';
+      ctx.fillStyle = '#fbe7b8';
       ctx.fillRect(0, 0, width, height);
       // Paper confetti, falling and turning; each piece's path is fixed by its number.
       for (let i = 0; i < CONFETTI; i += 1) {
@@ -36,7 +36,7 @@ export function createCelebrationScreen(app) {
         ctx.fillRect(-7, -4, 14, 8);
         ctx.restore();
       }
-      drawText(ctx, 'You did it!', width / 2, height * 0.1, { size: 74, color: '#ffffff', outline: '#2b2f45' });
+      drawText(ctx, 'You did it!', width / 2, height * 0.1, { size: 74, color: '#ffffff', outline: INK });
       drawText(ctx, `All ${COUNT_WORD} are fully evolved.`, width / 2, height * 0.19, { size: 32, maxWidth: width - 60 });
 
       const columns = Math.ceil(SPECIES.length / 2);
@@ -51,7 +51,7 @@ export function createCelebrationScreen(app) {
         drawText(ctx, species.stages[LAST_STAGE - 1].name, x, ground + 24, { size: 21, maxWidth: width / columns - 20 });
         drawStageDots(ctx, LAST_STAGE, x - 25, ground + 46, 6);
       });
-      drawButton(ctx, keepPlaying(), 'Keep playing', { fill: '#9be08a' });
+      drawButton(ctx, keepPlaying(), 'Keep playing', { fill: '#b9d6a8' });
     },
     tap(x, y) {
       if (inBox(x, y, keepPlaying())) app.go('play');

@@ -28,11 +28,17 @@ const FALLING = {
   rocks: { ...ATTACKS.quick, windup: 0, fall: 0.25, radius: 48, lead: 0.6, ahead: 55 },
   downpour: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
   storm: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
+  embers: { ...ATTACKS.quick, windup: 0, fall: 0.25, radius: 48, lead: 0.6, ahead: 55 },
+  dive: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
+  sun: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
 };
 const CLAW_REACH = 60; // how far in front claws swipe, and water spurts, when nobody is there
-const JET_REACH = 95;
+const JET_REACH = 95; // fireballs too
 /** Seconds each mark stays on screen. */
-const MARK_TIME = { jet: 0.32, claws: 0.34, rocks: 0.5, roar: 0.6, downpour: 0.6, storm: 0.75 };
+const MARK_TIME = {
+  jet: 0.32, claws: 0.34, rocks: 0.5, roar: 0.6, downpour: 0.6, storm: 0.75,
+  fireballs: 0.4, wings: 0.36, embers: 0.5, dive: 0.6, sun: 0.75,
+};
 const GROW_TIME = 0.3;
 const BALL_TIME = 0.35;
 const SPLASH_TIME = 0.6;
@@ -195,7 +201,7 @@ function launch(fighter, kind, fighters, events) {
     return;
   }
   if (kind === 'quick') {
-    if (style) leaveMark(fighter, style, target ?? inFront(style === 'jet' ? JET_REACH : CLAW_REACH));
+    if (style) leaveMark(fighter, style, target ?? inFront(['jet', 'fireballs'].includes(style) ? JET_REACH : CLAW_REACH));
     if (target) strike(fighter, target, power, events);
     return;
   }

@@ -26,8 +26,8 @@ const HEAL_DELAY = 2.5;
 const LEAVING_TIME = 4.5;
 const EFFECT_TIME = 0.7;
 // By area strength: how hard rivals hit and how long they hesitate between attacks.
-const RIVAL_FACTOR = { 1: 0.7, 2: 0.78, 3: 0.8, 4: 0.84 };
-const RIVAL_PAUSE = { 1: 1.1, 2: 0.9, 3: 0.88, 4: 0.8 };
+const RIVAL_FACTOR = { 1: 0.7, 2: 0.78, 3: 0.8, 4: 0.84, 5: 0.9, 6: 1 };
+const RIVAL_PAUSE = { 1: 1.1, 2: 0.9, 3: 0.88, 4: 0.8, 5: 0.78, 6: 0.76 };
 
 const STILL = { moveX: 0, moveY: 0, quick: false, special: false };
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);

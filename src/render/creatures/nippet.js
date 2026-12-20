@@ -2,12 +2,12 @@
 // then a shaggy climber, then a mountain lord crowned with curling ice.
 
 const SNOW = '#f4fbff';
-const FLEECE = '#cfeaff';
-const SHADE = '#9ccbf0';
-const ICE = '#8fdcff';
-const GLINT = '#e6fbff';
-const HOOF = '#4a5f94';
-const SKIN = '#b9c6ea';
+const FLEECE = '#dcebf5';
+const SHADE = '#b6d1e5';
+const ICE = '#aedbee';
+const GLINT = '#edf8f7';
+const HOOF = '#6e7b9d';
+const SKIN = '#cad0e3';
 
 function icicle(k, x, y, length, width, turn, look) {
   k.drop(x, y, length, width, turn, ICE, look);
@@ -35,7 +35,7 @@ function head(k, x, y, s, { horns, beard = 0, fringe = 3 }) {
     k.smooth([[-16, -2], [-12, -15], [2, -18], [14, -13], [18, 0], [19, 9], [10, 15], [-4, 13], [-13, 8]], SNOW, { shade: 3 });
     k.smooth([[3, 5], [10, 2], [18, 4], [20, 10], [12, 15], [4, 13]], SKIN, { outline: null });
     k.cheeks(1, 5, 25, 3.8);
-    k.eyes(3, -3, 17, 6.7, { iris: '#3f6fc4' });
+    k.eyes(3, -3, 17, 6.7, { iris: '#6e8abb' });
     k.spot(14.5, 5.5, 2.6, 1.8, HOOF);
     k.mouth(11, 9.5, 3.6);
     for (let i = 0; i < fringe; i += 1) k.drop(-7 + i * 6, -17, 10, 5, 196 - i * 12, FLEECE, { width: k.line * 0.8 });
@@ -102,7 +102,7 @@ export const nippet = [
         fringe: 4,
         horns: () => {
           // Great horns that sweep back and curl forward again.
-          horn(k, [[9, -11], [19, -27], [32, -25], [34, -12], [26, -6]], 12, 3, '#6cc4f2');
+          horn(k, [[9, -11], [19, -27], [32, -25], [34, -12], [26, -6]], 12, 3, '#94c8e1');
           horn(k, [[-6, -11], [-13, -30], [-30, -35], [-42, -22], [-38, -7], [-27, -6], [-26, -14]], 15, 3);
           k.star(1, -23, 8, GLINT, { points: 4, inner: 0.45 });
         },

@@ -1,12 +1,12 @@
 // Fizzbug, Staticle, Thundermite: a round beetle with crackling antennae. A button of
 // a bug, then one that has learnt to fly, then an armoured upright storm-bringer.
 
-const YELLOW = '#ffd94a';
-const AMBER = '#f5a623';
-const HONEY = '#d9a526';
-const DARK = '#4b4470';
-const DEEP = '#36305a';
-const SPARK = '#8ff0ff';
+const YELLOW = '#ecd278';
+const AMBER = '#e0ae5b';
+const HONEY = '#ccaa5a';
+const DARK = '#6c6482';
+const DEEP = '#5a5370';
+const SPARK = '#aee8ee';
 
 /** A jagged antenna ending in a glowing ball that spits sparks. */
 function antenna(k, points, ball, phase) {
@@ -24,7 +24,7 @@ function arc(k, x1, y1, x2, y2, wild) {
     const side = i % 6 ? (i % 2 ? 1 : -1) * wild * (0.6 + 0.4 * Math.sin(beat * 2.3 + i * 4)) : 0;
     return [x1 + ((x2 - x1) * i) / 6, y1 + ((y2 - y1) * i) / 6 + side];
   });
-  for (const [color, width] of [['#3aa7d8', 2.1], ['#e8fdff', 0.95]]) {
+  for (const [color, width] of [['#6daec9', 2.1], ['#eef9f8', 0.95]]) {
     k.ctx.beginPath();
     points.forEach(([x, y], i) => k.ctx[i ? 'lineTo' : 'moveTo'](x, y));
     k.ctx.lineWidth = k.line * width;
@@ -38,9 +38,9 @@ const bolt = (k, x, y, s, turn, fill) => k.at(x, y, turn, () => k.poly([[-1, -9]
 function face(k, x, y, s) {
   k.at(x, y + k.nod, 0, () => {
     k.blob(0, 0, 17, 15.5, DARK, { shade: 3 });
-    k.eyes(3, -2, 16, 6.8, { iris: '#e08a1e', lid: '#fff3c4' });
-    k.cheeks(3, 6, 24, 3.6, '#ffb84d');
-    k.mouth(5, 7, 3.8, { lid: '#fff3c4' });
+    k.eyes(3, -2, 16, 6.8, { iris: '#d19a54', lid: '#f9efd0' });
+    k.cheeks(3, 6, 24, 3.6, '#efc27c');
+    k.mouth(5, 7, 3.8, { lid: '#f9efd0' });
   }, s);
 }
 
@@ -55,7 +55,7 @@ export const fizzbug = [
     draw(k) {
       shortLegs(k, [-16, 0, 14], 3.4, 1.5);
       k.smooth([[-34, -18], [-29, -38], [-12, -50], [8, -46], [20, -30], [20, -14], [2, -8], [-24, -8]], YELLOW, { shade: 5 });
-      k.stroke([[17, -36], [-4, -26], [-33, -20]], '#8a5a1e', k.line * 0.9);
+      k.stroke([[17, -36], [-4, -26], [-33, -20]], '#997445', k.line * 0.9);
       bolt(k, -13, -33, 1.05, 8, AMBER);
       k.spot(-24, -27, 3, 3.6, AMBER);
       k.spot(4, -38, 3.4, 3, AMBER);
@@ -75,7 +75,7 @@ export const fizzbug = [
       k.at(0, hover, 0, () => {
         // Buzzing wings under the raised shell.
         const buzz = k.sway(40, 9);
-        for (const [turn, long] of [[-74 + buzz, 46], [-46 - buzz, 50]]) k.plume(-4, -42, long * 0.92, 11, turn - k.droop * 20, '#d6f7ff', { width: k.line * 0.7 });
+        for (const [turn, long] of [[-74 + buzz, 46], [-46 - buzz, 50]]) k.plume(-4, -42, long * 0.92, 11, turn - k.droop * 20, '#e1f4f6', { width: k.line * 0.7 });
         for (const x of [-12, 2, 14]) k.tube([[x, -18], [x - 3, -9 + k.swing(x) * 2], [x + 1, -3]], 3.6, DEEP);
         k.smooth([[-34, -18], [-28, -32], [-8, -42], [12, -40], [20, -26], [12, -13], [-12, -9]], AMBER, { shade: 4 });
         for (const [x, y, h] of [[-20, -23, 8], [-9, -25, 12], [3, -26, 13]]) k.stroke([[x - 2, y - h], [x + 2, y], [x - 1, y + h]], DARK, k.line * 2);

@@ -213,10 +213,10 @@ export function createPlayScreen(app) {
 
       const { width, height } = app.size;
       const rival = fightingTrainer(world);
-      if (rival) drawText(ctx, `Battle with ${rival.name}`, width / 2, 92, { size: 24, color: '#e2483f', outline: '#ffffff' });
+      if (rival) drawText(ctx, `Battle with ${rival.name}`, width / 2, 96, { size: 24, color: '#b9493a', outline: '#ffffff' });
       if (note) drawText(ctx, note.text, width / 2, height * 0.24, { size: 30, outline: '#ffffff', maxWidth: width - 80 });
       controls.draw(ctx, [{ quick: cooldownLeft(world.player, 'quick'), special: cooldownLeft(world.player, 'special') }]);
-      if (world.inCamp) drawButton(ctx, campBox(), 'Rest and care', { fill: '#9be08a' });
+      if (world.inCamp) drawButton(ctx, campBox(), 'Rest and care', { fill: '#b9d6a8' });
       if (cardShown()) drawCard(ctx, app.size, cards[0], time);
     },
 
@@ -249,20 +249,20 @@ function drawStatus(ctx, app, world) {
   drawBar(ctx, {
     x: 36, y: 92, w: 314, h: 22,
     value: needed ? one.points / needed : 1,
-    color: '#ffb84d',
+    color: '#efc27c',
     label: needed ? `Evolution ${Math.floor(one.points)} / ${needed}` : 'Fully evolved',
   });
-  drawBar(ctx, { x: 36, y: 120, w: 152, h: 20, value: one.food / 100, color: '#ff9f7a', label: 'Food' });
-  drawBar(ctx, { x: 198, y: 120, w: 152, h: 20, value: one.mood / 100, color: '#f7a6d0', label: 'Mood' });
+  drawBar(ctx, { x: 36, y: 120, w: 152, h: 20, value: one.food / 100, color: '#f0ab90', label: 'Food' });
+  drawBar(ctx, { x: 198, y: 120, w: 152, h: 20, value: one.mood / 100, color: '#eab8c4', label: 'Mood' });
 
-  drawPanel(ctx, { x: width / 2 - 120, y: 18, w: 240, h: 52 });
-  drawText(ctx, world.area.name, width / 2 - 48, 45, { size: 25, maxWidth: 110 });
-  drawStars(ctx, world.area.strength, width / 2 + 58, 45, 10);
+  drawPanel(ctx, { x: width / 2 - 110, y: 14, w: 220, h: 62 });
+  drawText(ctx, world.area.name, width / 2, 35, { size: 24, maxWidth: 196 });
+  drawStars(ctx, world.area.strength, width / 2, 59, 9);
 }
 
 function drawCard(ctx, { width, height }, card, time) {
   const { speciesId, stage, age } = card;
-  ctx.fillStyle = 'rgba(43, 47, 69, 0.55)';
+  ctx.fillStyle = 'rgba(79, 59, 53, 0.55)';
   ctx.fillRect(0, 0, width, height);
   const box = { x: width / 2 - 310, y: height / 2 - 240, w: 620, h: 480 };
   drawPanel(ctx, box, { radius: 34 });
@@ -295,14 +295,14 @@ function drawCard(ctx, { width, height }, card, time) {
     line(`${stageName(card)} has joined you.`, 385, 26);
   }
   const ready = age > (card.type === 'evolved' ? EVOLVE_TIME : DISMISS_AFTER);
-  if (ready) line('Tap to go on', 440, 24, '#5a7bd8');
+  if (ready) line('Tap to go on', 440, 24, '#8a6f86');
 }
 
 function drawRays(ctx, x, y, time) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(time * 0.4);
-  ctx.fillStyle = '#ffe99a';
+  ctx.fillStyle = '#fbe7b8';
   for (let i = 0; i < 10; i += 1) {
     ctx.rotate(Math.PI / 5);
     ctx.beginPath();
