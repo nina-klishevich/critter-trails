@@ -2,6 +2,7 @@
 // are in ./creatures/, one file per line, built from the tools in ./creatures/kit.js.
 
 import { createKit, INK } from './creatures/kit.js';
+import { rareCanvas, silhouetteCanvas } from './rare.js';
 import { fernip } from './creatures/fernip.js';
 import { cindle } from './creatures/cindle.js';
 import { puddlekin } from './creatures/puddlekin.js';
@@ -29,9 +30,14 @@ import { dozebun } from './creatures/dozebun.js';
 import { hopjab } from './creatures/hopjab.js';
 import { cubble } from './creatures/cubble.js';
 import { gherkle } from './creatures/gherkle.js';
+import { digsy } from './creatures/digsy.js';
+import { cloudpup } from './creatures/cloudpup.js';
+import { toucanty } from './creatures/toucanty.js';
+import { pipsicle } from './creatures/pipsicle.js';
+import { flakitten } from './creatures/flakitten.js';
 
 /** Each stage is { box: [left, top, right, bottom] in its own units, draw(kit) }. */
-const CREATURES = { fernip, cindle, puddlekin, fizzbug, glimsy, musowl, scruffet, cobblet, breezle, nippet, scintillo, tizzo, fawnbud, mossnooze, toastling, wickmouse, axibub, plippo, zipwing, geckaglow, flitnap, inkitten, thinkle, dozebun, hopjab, cubble, gherkle };
+const CREATURES = { fernip, cindle, puddlekin, fizzbug, glimsy, musowl, scruffet, cobblet, breezle, nippet, scintillo, tizzo, fawnbud, mossnooze, toastling, wickmouse, axibub, plippo, zipwing, geckaglow, flitnap, inkitten, thinkle, dozebun, hopjab, cubble, gherkle, digsy, cloudpup, toucanty, pipsicle, flakitten };
 /** Share of the box a stage fills; the rest is room to hop and lunge. */
 const FILL = [0.76, 0.84, 0.91, 0.93, 0.95];
 const LINE = 0.023;
@@ -154,9 +160,10 @@ function drawDizzyStars(ctx, time, share) {
  * under its feet. It fits a square of side `size` above that point.
  * `facing` is 1 (right) or -1 (left); `time` is in seconds.
  * `pose`: 'idle' | 'walk' | 'attack' | 'hurt' | 'faint' | 'happy' | 'hungry' | 'sad'.
- * For 'faint', `time` counts from the moment of fainting.
+ * For 'faint', `time` counts from the moment of fainting. `rare` draws it in its rare colours,
+ * `silhouette` as a plain dark shape.
  */
-export function drawCreature(ctx, speciesId, stage, { x, y, size, facing = 1, time = 0, pose = 'idle' }) {
+export function drawCreature(ctx, speciesId, stage, { x, y, size, facing = 1, time = 0, pose = 'idle', rare = false, silhouette = false }) {
   const { box: [left, top, right, bottom], draw } = CREATURES[speciesId][stage - 1];
   const unit = FILL[stage - 1] / Math.max(right - left, bottom - top);
   const wide = (right - left) * unit;
@@ -188,7 +195,8 @@ export function drawCreature(ctx, speciesId, stage, { x, y, size, facing = 1, ti
   }
   ctx.scale(unit, unit);
   ctx.translate(-(left + right) / 2, -bottom);
-  draw(createKit(ctx, { time, pose, line: LINE / unit }));
+  const canvas = (silhouette && silhouetteCanvas(ctx)) || (rare && rareCanvas(ctx, speciesId)) || ctx;
+  draw(createKit(canvas, { time, pose, line: LINE / unit }));
   ctx.restore();
 
   if (pose === 'faint') {

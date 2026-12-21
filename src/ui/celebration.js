@@ -39,12 +39,16 @@ export function createCelebrationScreen(app) {
       drawText(ctx, 'You did it!', width / 2, height * 0.1, { size: 74, color: '#ffffff', outline: INK });
       drawText(ctx, `All ${COUNT_WORD} are fully evolved.`, width / 2, height * 0.19, { size: 32, maxWidth: width - 60 });
 
-      const columns = Math.ceil(SPECIES.length / 2);
-      const size = Math.min(130, (width - 120) / columns - 20);
+      // A third row once there are too many for two, so the pictures stay big enough to tell apart.
+      const rows = Math.max(2, Math.ceil(SPECIES.length / 11));
+      const columns = Math.ceil(SPECIES.length / rows);
+      const grounds = rows === 2 ? [0.46, 0.72] : Array.from({ length: rows }, (_, r) => 0.39 + (r * 0.38) / (rows - 1));
+      const size = Math.min(130, (width - 120) / columns - 20, (height * 0.38) / (rows - 1) - 60);
       SPECIES.forEach((species, i) => {
-        const inRow = i < columns ? columns : SPECIES.length - columns;
+        const row = Math.floor(i / columns);
+        const inRow = Math.min(columns, SPECIES.length - row * columns);
         const x = width / 2 + ((i % columns) - (inRow - 1) / 2) * (width / (columns + 0.5));
-        const ground = height * (i < columns ? 0.46 : 0.72);
+        const ground = height * grounds[row];
         drawCreature(ctx, species.id, LAST_STAGE, {
           x, y: ground, size, facing: 1, time: time + i * 0.4, pose: 'happy',
         });

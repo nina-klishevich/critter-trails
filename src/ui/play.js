@@ -8,6 +8,10 @@ import {
   pointsNeeded, setArea, setHealth,
 } from '../core/progress.js';
 import { cooldownLeft } from '../core/combat.js';
+import { dayOf, earnBadge, hasBadge, markRare, markSeen, openChest, openedChests } from '../core/collection.js';
+import { phaseOf, pickWeather } from '../core/sky.js';
+import { AREAS, getArea } from '../data/areas.js';
+import { drawBadge, drawSkyIcon } from '../render/extras.js';
 import { createWorld, fightingTrainer, playerHealth, stepWorld, syncPlayer } from '../core/world.js';
 import { COUNT_WORD, attacksOf, stageName } from '../data/species.js';
 import { createControls } from '../input/touch.js';
@@ -71,9 +75,17 @@ export function createPlayScreen(app) {
     for (const event of events) cards.push({ ...event, age: 0 });
   }
 
+  const today = () => new Date(app.now());
+
   function openArea(areaId, arriveAt) {
     app.setState(setArea(app.state, areaId).state);
-    world = createWorld(areaId, one(), app.rng, arriveAt);
+    world = createWorld(areaId, one(), app.rng, arriveAt, {
+      phase: phaseOf(today()),
+      weather: pickWeather(getArea(areaId), app.rng),
+      boss: true,
+      openChests: openedChests(app.state, areaId, dayOf(today())),
+      rareRng: app.rng,
+    });
     app.world = world; // read by browser tests only
     camera = null;
     say(world.area.name);
@@ -85,7 +97,13 @@ export function createPlayScreen(app) {
 
   function handle(event) {
     if (event.type === 'noticed') say('A trainer has spotted you!');
-    else if (event.type === 'fightStarted' && event.by === 'trainer') say('Fight! Or run away if they are too strong.');
+    else if (event.type === 'fightStarted') {
+      const { fighter, boss, name } = fightingTrainer(world);
+      app.setState(markSeen(app.state, fighter.speciesId, fighter.stage));
+      if (boss) say(`Boss ${name} accepts your challenge!`);
+      else if (fighter.rare) say('A rare colour! Win to add a gold star to your book.');
+      else if (event.by === 'trainer') say('Fight! Or run away if they are too strong.');
+    } else if (event.type === 'chestFound') findChest(event.index);
     else if (event.type === 'escaped') say('You got away.');
     else if (event.type === 'enteredCamp') say('Safe at camp. Trainers cannot follow you here.');
     else if (event.type === 'playerFainted') faintLeft = FAINT_PAUSE;
@@ -95,13 +113,37 @@ export function createPlayScreen(app) {
     } else if (event.type === 'rivalFainted') {
       keepHealth();
       const before = one();
-      const { state, events } = applyWin(app.state, event.strength, app.rng);
-      app.setState(state);
+      const first = event.boss && !hasBadge(app.state, world.areaId);
+      const won = applyWin(app.state, event.strength, app.rng, first ? 3 : 1);
+      let state = markSeen(won.state, event.speciesId, event.stage);
+      if (event.rare) state = markRare(state, event.speciesId, event.stage);
+      const badge = first ? earnBadge(state, world.areaId) : { state, events: [] };
+      app.setState(badge.state);
       syncPlayer(world, one());
       const full = before.stage === LAST_STAGE;
-      say(full ? `You won! ${stageName(before)} is fully evolved: raise another at camp.` : `You won! ${stageName(event)} fainted.`);
-      announce(events, WATCH_FAINT);
+      if (event.rare) say(`You won! A gold star for ${stageName(event)} in your book.`);
+      else if (event.boss && !first) say(`You beat Boss ${getArea(world.areaId).boss.name} again!`);
+      else say(full ? `You won! ${stageName(before)} is fully evolved: raise another at camp.` : `You won! ${stageName(event)} fainted.`);
+      announce([...badge.events, ...won.events], WATCH_FAINT);
     }
+  }
+
+  function findChest(index) {
+    const before = one();
+    const { state, events, reward } = openChest(app.state, world.areaId, index, dayOf(today()), app.rng);
+    if (!reward) return;
+    app.setState(state);
+    syncPlayer(world, one());
+    if (reward.kind === 'points') {
+      say(before.stage === LAST_STAGE
+        ? `Treasure! ${reward.points} points, but ${stageName(before)} is fully evolved.`
+        : `Treasure! ${reward.points} points for ${stageName(before)}.`);
+    } else if (reward.kind === 'treat') say(`Treasure! A treat: ${stageName(before)} is full and happy.`);
+    else {
+      world.charm = reward.seconds;
+      say('A lucky charm! Rare colours are five times as common here for 5 minutes.');
+    }
+    announce(events, 0.6);
   }
 
   function wakeAtCamp() {
@@ -189,6 +231,7 @@ export function createPlayScreen(app) {
       }
       sinceCare += dt;
       if (sinceCare >= 1) {
+        world.phase = phaseOf(today());
         app.setState(decay(app.state, sinceCare, { away: false }).state);
         sinceCare = 0;
         syncPlayer(world, one());
@@ -215,6 +258,10 @@ export function createPlayScreen(app) {
       const rival = fightingTrainer(world);
       if (rival) drawText(ctx, `Battle with ${rival.name}`, width / 2, 96, { size: 24, color: '#b9493a', outline: '#ffffff' });
       if (note) drawText(ctx, note.text, width / 2, height * 0.24, { size: 30, outline: '#ffffff', maxWidth: width - 80 });
+      if (world.charm > 0) {
+        const left = Math.ceil(world.charm);
+        drawText(ctx, `Lucky charm ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, width / 2, 100 + (rival ? 26 : 0), { size: 20, color: '#7d5aa6', outline: '#ffffff' });
+      }
       controls.draw(ctx, [{ quick: cooldownLeft(world.player, 'quick'), special: cooldownLeft(world.player, 'special') }]);
       if (world.inCamp) drawButton(ctx, campBox(), 'Rest and care', { fill: '#b9d6a8' });
       if (cardShown()) drawCard(ctx, app.size, cards[0], time);
@@ -257,7 +304,8 @@ function drawStatus(ctx, app, world) {
 
   drawPanel(ctx, { x: width / 2 - 110, y: 14, w: 220, h: 62 });
   drawText(ctx, world.area.name, width / 2, 35, { size: 24, maxWidth: 196 });
-  drawStars(ctx, world.area.strength, width / 2, 59, 9);
+  drawStars(ctx, world.area.strength, width / 2 - 12, 59, 9);
+  drawSkyIcon(ctx, world.phase, world.weather, width / 2 + 72, 57);
 }
 
 function drawCard(ctx, { width, height }, card, time) {
@@ -277,6 +325,17 @@ function drawCard(ctx, { width, height }, card, time) {
     line('You woke up at camp, fully healed.', 190, 27);
     if (card.lost > 0) line(`The evolution bar dropped by ${card.lost}.`, 240, 25);
     line('Try a trainer with fewer stars, or run when it gets hard.', 300, 22);
+  } else if (card.type === 'badge') {
+    const area = getArea(card.areaId);
+    drawRays(ctx, middle, box.y + 250, time);
+    drawBadge(ctx, area.boss.badge, middle, box.y + 230 + Math.sin(time * 3) * 6, 70);
+    line(`You beat Boss ${area.boss.name}!`, 70, 40);
+    line(`The ${area.name} badge is yours.`, 385, 28);
+  } else if (card.type === 'allBadges') {
+    drawRays(ctx, middle, box.y + 240, time);
+    AREAS.forEach((area, i) => drawBadge(ctx, area.boss.badge, middle - 225 + i * 90, box.y + 230 + Math.sin(time * 3 + i) * 6, 36));
+    line('All six badges!', 70, 42);
+    line('You beat every boss. What a trainer!', 385, 28);
   } else if (card.type === 'won') {
     line(`All ${COUNT_WORD} are fully evolved!`, 220, 40);
   } else if (card.type === 'evolved') {

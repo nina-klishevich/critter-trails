@@ -9,6 +9,7 @@ import { createCampScreen } from './ui/camp.js';
 import { createFriendScreen } from './ui/friend.js';
 import { createCelebrationScreen } from './ui/celebration.js';
 import { createViewerScreen } from './ui/viewer.js';
+import { createBookScreen } from './ui/book.js';
 
 const STEP = 1 / 60; // the rules always advance in steps of this length
 const MOST_STEPS = 6; // after a hiccup, slow down rather than leap ahead
@@ -34,7 +35,7 @@ const app = {
     app.state = state;
     save(storage, state, Date.now());
   },
-  /** Shows another screen: 'title', 'play', 'camp', 'friend', 'viewer' or 'celebration'. */
+  /** Shows another screen: 'title', 'play', 'camp', 'book', 'friend', 'viewer' or 'celebration'. */
   go(name, params = {}) {
     current?.leave();
     current = screens[name];
@@ -53,6 +54,7 @@ const screens = {
   friend: createFriendScreen(app),
   celebration: createCelebrationScreen(app),
   viewer: createViewerScreen(app),
+  book: createBookScreen(app),
 };
 
 let scale = 1;

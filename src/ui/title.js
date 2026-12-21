@@ -1,6 +1,9 @@
 // Title screen: continue, begin again after a confirmation, play with a friend, or see the owls in 3D.
 
 import { activeCreature, newGame } from '../core/progress.js';
+import { hasBadge } from '../core/collection.js';
+import { AREAS } from '../data/areas.js';
+import { drawBadge } from '../render/extras.js';
 import { COUNT_WORD, SPECIES, stageName } from '../data/species.js';
 import { drawCreature } from '../render/creature.js';
 import { INK, drawButton, drawPanel, drawText, inBox } from '../render/scene.js';
@@ -67,6 +70,7 @@ export function createTitleScreen(app) {
         drawButton(ctx, yes, 'Yes, start over', { fill: '#eaa499' });
         drawButton(ctx, no, 'No, keep playing', { fill: '#b9d6a8' });
       } else if (app.state) {
+        AREAS.forEach((area, i) => drawBadge(ctx, area.boss.badge, width / 2 + (i - 2.5) * 46, first.y - 42, 16, hasBadge(app.state, area.id)));
         drawButton(ctx, first, `Continue with ${stageName(activeCreature(app.state))}`, { size: 26 });
         drawButton(ctx, second, 'Start over', { fill: '#ffffff' });
         drawButton(ctx, third, 'Play with a friend', { fill: '#bfd9e6' });

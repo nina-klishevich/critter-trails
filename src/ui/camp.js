@@ -7,7 +7,10 @@
 import {
   LAST_STAGE, activeCreature, applyCare, careFactor, pointsNeeded, setHealth, switchTo,
 } from '../core/progress.js';
+import { hasBadge } from '../core/collection.js';
+import { AREAS } from '../data/areas.js';
 import { stageName } from '../data/species.js';
+import { drawBadge } from '../render/extras.js';
 import { drawCreature } from '../render/creature.js';
 import { PER_PAGE, drawPageTurn, pageOf, shownPerPage, turnPage, withPage } from './pages.js';
 import {
@@ -94,6 +97,7 @@ export function createCampScreen(app) {
   const panelW = () => (wide() ? 418 : 400);
   const zoneW = () => app.size.width - panelW() - 22;
   const middle = () => zoneW() / 2;
+  const statusW = () => Math.min(380, zoneW() - 36);
 
   function boxes() {
     const { width, height } = app.size;
@@ -103,6 +107,9 @@ export function createCampScreen(app) {
     return {
       feed: row(0), pet: row(1), play: row(2),
       back: { x: middle() - 170, y: height - 84, w: 340, h: 64 },
+      // Right of the status panel: the badges, and the way into the book.
+      badges: { x: statusW() + 30, y: 18, w: zoneW() - statusW() - 42, h: 76 },
+      book: { x: statusW() + 30, y: 102, w: zoneW() - statusW() - 42, h: 66 },
       list: { x: width - panelW() - 18, y: 18, w: panelW(), h: height - 36 },
     };
   }
@@ -210,7 +217,7 @@ export function createCampScreen(app) {
       const { width, height } = app.size;
       const creature = one();
       const cx = middle();
-      const { feed, pet, play, back, list } = boxes();
+      const { feed, pet, play, back, list, badges, book } = boxes();
 
       ctx.fillStyle = '#fdf0d3';
       ctx.fillRect(0, 0, width, height);
@@ -236,6 +243,19 @@ export function createCampScreen(app) {
         color: '#efc27c',
         label: needed ? `Evolution ${Math.floor(creature.points)} / ${needed}` : 'Fully evolved',
       });
+
+      // Badges and the book
+      drawPanel(ctx, badges, { fill: '#fff8ec', radius: 18, line: 4 });
+      const twoRows = badges.w < 260;
+      const across = twoRows ? 3 : 6;
+      const step = (badges.w - 16) / across;
+      const r = Math.min(twoRows ? 13 : 18, step * 0.36);
+      AREAS.forEach((area, i) => {
+        const x = badges.x + 8 + step * ((i % across) + 0.5);
+        const y = twoRows ? badges.y + 22 + Math.floor(i / across) * 34 : badges.y + badges.h / 2 - 4;
+        drawBadge(ctx, area.boss.badge, x, y, r, hasBadge(app.state, area.id));
+      });
+      drawButton(ctx, book, 'Creature book', { fill: '#d9c8ec', size: 24 });
 
       // The creature and the little shows
       const wanted = creature.stage === LAST_STAGE ? 300 : 260;
@@ -304,13 +324,14 @@ export function createCampScreen(app) {
         game.tap(x, y);
         return;
       }
-      const { feed, pet, play, back, list } = boxes();
+      const { feed, pet, play, back, list, book } = boxes();
       const turnedTo = turnPage(x, y, list, page(), app.state.roster.length);
       if (turnedTo !== null) turned = turnedTo;
       else if (inBox(x, y, feed)) care('feed');
       else if (inBox(x, y, pet)) care('pet');
       else if (inBox(x, y, play)) startBall();
       else if (inBox(x, y, back)) app.go('play', { events: [] });
+      else if (inBox(x, y, book)) app.go('book');
       else {
         const index = app.state.roster.findIndex((_, i) => onPage(i) && inBox(x, y, rowBox(i)));
         if (index >= 0) choose(app.state.roster[index].speciesId);

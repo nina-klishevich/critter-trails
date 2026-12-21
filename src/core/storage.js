@@ -25,6 +25,30 @@ function repairCreature(raw) {
   };
 }
 
+const STAGE_KEY = /^([a-z]+):([1-9])$/;
+const goodStageKey = (item) => {
+  const found = typeof item === 'string' && STAGE_KEY.exec(item);
+  return Boolean(found && getSpecies(found[1]) && Number(found[2]) <= LAST_STAGE);
+};
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+/** The book, badges and chests; whatever is missing or broken is simply left out. */
+function repairCollection(raw) {
+  const fixed = {};
+  for (const name of ['seen', 'rare']) {
+    if (Array.isArray(raw[name])) fixed[name] = [...new Set(raw[name].filter(goodStageKey))];
+  }
+  if (Array.isArray(raw.badges)) fixed.badges = [...new Set(raw.badges.filter((id) => typeof id === 'string' && getArea(id)))];
+  if (raw.chests && typeof raw.chests === 'object' && !Array.isArray(raw.chests)) {
+    fixed.chests = {};
+    for (const [where, day] of Object.entries(raw.chests)) {
+      const [areaId, index] = where.split(':');
+      if (getArea(areaId)?.chests?.[Number(index)] && typeof day === 'string' && DAY.test(day)) fixed.chests[where] = day;
+    }
+  }
+  return fixed;
+}
+
 function repairState(raw) {
   if (!raw || !Array.isArray(raw.roster)) return null;
   const roster = [];
@@ -50,6 +74,7 @@ function repairState(raw) {
   // Older saves do not say whether the winning screen was seen: better once too often than never.
   if (state.won && raw.celebrated === true) state.celebrated = true;
   if (Number.isFinite(raw.startedAt)) state.startedAt = raw.startedAt;
+  Object.assign(state, repairCollection(raw));
   return state;
 }
 

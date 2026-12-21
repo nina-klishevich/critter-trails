@@ -9,6 +9,7 @@ import { threat } from '../core/world.js';
 import { drawFallMarker, drawFalling, drawMark, drawSplash, drawWhirl } from './attacks.js';
 import { INK, disc, shape } from './ink.js';
 import { drawCreature } from './creature.js';
+import { drawChest, drawCrown, drawSky, drawSparkle } from './extras.js';
 
 export { INK };
 export const FONT = "ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif";
@@ -33,6 +34,7 @@ const TRAINER_LOOKS = [
   { shirt: '#e4938f', hair: '#765a4b', skin: '#edd1b8' }, { shirt: '#7dabd1', hair: '#4b464b', skin: '#b18768' },
   { shirt: '#9ebe71', hair: '#cf9f6a', skin: '#f2dcca' }, { shirt: '#bd9bd6', hair: '#4b464b', skin: '#d3ad8d' },
   { shirt: '#e3bc6c', hair: '#8d5f4e', skin: '#8f6c56' }, { shirt: '#6ebaad', hair: '#e1d198', skin: '#edd1b8' },
+  { shirt: '#8e6fb3', hair: '#4b464b', skin: '#e3c2a6' }, // bosses
 ];
 
 // ---------------------------------------------------------------- shared parts
@@ -381,6 +383,7 @@ function drawTrainer(ctx, trainer, time) {
   const look = trainer.fighter.x >= trainer.x ? 5 : -5;
   disc(ctx, look - 5, -52, 2, 3, INK, 0);
   disc(ctx, look + 5, -52, 2, 3, INK, 0);
+  if (trainer.boss) drawCrown(ctx, 0, -76);
   ctx.restore();
 }
 
@@ -459,8 +462,9 @@ function drawFighter(ctx, fighter, view, time, { resting = 'idle', alpha = 1, ab
   const { x, y, size } = at;
   shadow(ctx, x, y + (at.height ?? 0), size * 0.36);
   drawCreature(ctx, fighter.speciesId, fighter.stage, {
-    x, y, size, facing: fighter.facing, time: fighter.fainted ? fighter.faintTime : time, pose: poseOf(fighter, resting),
+    x, y, size, facing: fighter.facing, time: fighter.fainted ? fighter.faintTime : time, pose: poseOf(fighter, resting), rare: fighter.rare,
   });
+  if (fighter.rare && !fighter.fainted) drawSparkle(ctx, x, y, size, time);
   const ball = ballShare(fighter);
   if (ball > 0) {
     const held = heldBall(fighter, at);
@@ -551,6 +555,7 @@ function drawTag(ctx, world, trainer, view, time) {
     return;
   }
   drawStars(ctx, trainer.strength, fighter.x, top, 9, THREAT_COLORS[threat(world, trainer)]);
+  if (trainer.boss) drawText(ctx, `Boss ${trainer.name}`, fighter.x, top - 26, { size: 20, color: '#7d5aa6', outline: '#ffffff' });
   if (trainer.state === 'alert') {
     const jump = Math.abs(Math.sin(time * 10)) * 8;
     // Near the top of the screen it drops clear of the panels, so the warning is always seen.
@@ -580,6 +585,7 @@ export function drawWorld(ctx, world, view, time) {
       ctx.restore();
     },
   }));
+  for (const chest of world.chests ?? []) items.push({ x: chest.x, y: chest.y, draw: () => drawChest(ctx, chest.x, chest.y, chest.open, time) });
   for (const trainer of world.trainers) {
     const alpha = trainer.state === 'leaving' ? Math.min(1, Math.max(0, trainer.timer - 1)) : 1;
     items.push({ x: trainer.x, y: trainer.y, draw: () => drawTrainer(ctx, trainer, time) });
@@ -602,6 +608,7 @@ export function drawWorld(ctx, world, view, time) {
   drawShots(ctx, player, view, time);
   drawEffects(ctx, world.effects, drawAttacks(ctx, fighters, view, time));
   ctx.restore();
+  drawSky(ctx, world, view, time);
 }
 
 /**

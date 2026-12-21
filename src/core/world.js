@@ -4,11 +4,13 @@
 //
 // Events: noticed {trainerId} · fightStarted {trainerId, by:'player'|'trainer'} ·
 // escaped {trainerId} · rivalFainted {trainerId, strength, speciesId, stage} ·
-// playerFainted {trainerId} · enteredCamp · leftCamp · exit {to, arriveAt}
+// playerFainted {trainerId} · enteredCamp · leftCamp · exit {to, arriveAt} · chestFound {index}
+// rivalFainted also says whether the creature was rare and whether its trainer was the area's boss.
 
 import { getArea } from '../data/areas.js';
 import { SPECIES } from '../data/species.js';
 import { careFactor } from './progress.js';
+import { liftOf, rareChance } from './sky.js';
 import { confine, createFighter, dropAttacks, resolveAttacks, stepFighter } from './combat.js';
 
 const TRAINER_COUNT = 5;
@@ -28,6 +30,13 @@ const EFFECT_TIME = 0.7;
 // By area strength: how hard rivals hit and how long they hesitate between attacks.
 const RIVAL_FACTOR = { 1: 0.7, 2: 0.78, 3: 0.8, 4: 0.84, 5: 0.9, 6: 1 };
 const RIVAL_PAUSE = { 1: 1.1, 2: 0.9, 3: 0.88, 4: 0.8, 5: 0.78, 6: 0.76 };
+// A boss hits a little harder and lasts longer than the area's trainers, and comes back after a rest.
+const BOSS_FACTOR = 1.2;
+const BOSS_HEALTH = 1.4;
+const BOSS_PAUSE = 0.9; // of the area's usual pause between attacks
+const BOSS_BACK = 25;
+const BOSS_LOOK = 6; // the boss's own clothes in the drawing
+const CHEST_REACH = 62;
 
 const STILL = { moveX: 0, moveY: 0, quick: false, special: false };
 const gap = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -39,21 +48,44 @@ function moodOf({ food, mood }) {
   return mood < 30 ? 'sad' : null;
 }
 
-function playerFighter(one, x, y) {
-  const fighter = createFighter({ speciesId: one.speciesId, stage: one.stage, x, y, factor: careFactor(one), team: 'player' });
+const typeOf = (speciesId) => SPECIES.find((one) => one.id === speciesId).type;
+
+/** Night and weather lift some types a little, rivals as much as the player's own. */
+function lift(world, fighter) {
+  const { attack, speed } = liftOf(typeOf(fighter.speciesId), world.phase, world.weather);
+  fighter.attack *= attack;
+  fighter.speed *= speed;
+  return fighter;
+}
+
+function playerFighter(world, one, x, y) {
+  const fighter = lift(world, createFighter({ speciesId: one.speciesId, stage: one.stage, x, y, factor: careFactor(one), team: 'player' }));
   fighter.hp = fighter.maxHp * Math.max(0.01, one.health / 100);
   return fighter;
 }
 
-/** `arriveAt` defaults to the camp. */
-export function createWorld(areaId, playerCreature, rng, arriveAt) {
+/**
+ * `arriveAt` defaults to the camp. Options:
+ *   phase: 'day' | 'evening' | 'night'   weather: 'sun' | 'rain' | 'snow' | 'embers' | 'none'
+ *   boss: place the area's boss            openChests: indexes of chests already opened today
+ *   rareRng: decides rare colours (none without it, so that the rules stay predictable)
+ */
+export function createWorld(areaId, playerCreature, rng, arriveAt, {
+  phase = 'day', weather = 'none', boss = false, openChests = [], rareRng = null,
+} = {}) {
   const area = getArea(areaId);
   const { x, y } = arriveAt ?? area.camp;
   const world = {
     areaId,
     area,
     time: 0,
-    player: playerFighter(playerCreature, x, y),
+    phase,
+    weather,
+    rareRng,
+    charm: 0, // seconds left of a chest's charm
+    bossBack: boss ? 0 : null, // seconds until the boss is back, or null without a boss
+    chests: (area.chests ?? []).map((chest, index) => ({ ...chest, index, open: openChests.includes(index) })),
+    player: null,
     playerMood: moodOf(playerCreature), // 'hungry', 'sad' or null
     trainers: [], // { id, name, look, strength, state, x, y, fighter, ... }
     fight: null, // { trainerId } while fighting
@@ -64,12 +96,14 @@ export function createWorld(areaId, playerCreature, rng, arriveAt) {
     calmFor: HEAL_DELAY,
     left: false,
   };
+  world.player = playerFighter(world, playerCreature, x, y);
   world.bounds = { width: area.width, height: area.height, obstacles: area.obstacles };
   world.rivalBounds = {
     ...world.bounds,
     obstacles: [...area.obstacles, { x: area.camp.x, y: area.camp.y, r: area.camp.r + 14 }],
   };
   for (let i = 0; i < TRAINER_COUNT; i += 1) addTrainer(world, rng, 520);
+  if (boss) addBoss(world);
   return world;
 }
 
@@ -77,7 +111,7 @@ export function createWorld(areaId, playerCreature, rng, arriveAt) {
 export function syncPlayer(world, playerCreature) {
   const old = world.player;
   world.playerMood = moodOf(playerCreature);
-  const next = playerFighter(playerCreature, old.x, old.y);
+  const next = playerFighter(world, playerCreature, old.x, old.y);
   if (old.speciesId === next.speciesId) {
     const share = old.hp / old.maxHp;
     if (old.stage === next.stage) {
@@ -111,7 +145,8 @@ function isOpen(world, spot) {
   const { area } = world;
   return gap(spot, area.camp) > area.camp.r + 120
     && area.exits.every((exit) => gap(spot, exit) > exit.r + 150)
-    && area.obstacles.every((obstacle) => gap(spot, obstacle) > obstacle.r + 60);
+    && area.obstacles.every((obstacle) => gap(spot, obstacle) > obstacle.r + 60)
+    && (!area.boss || gap(spot, area.boss) > 300);
 }
 
 function findSpot(world, rng, fromPlayer) {
@@ -136,9 +171,10 @@ function addTrainer(world, rng, fromPlayer) {
   const stage = gentle < gentleTrainers ? low : drawn;
   const id = world.nextTrainerId;
   world.nextTrainerId += 1;
-  const fighter = createFighter({
+  const fighter = lift(world, createFighter({
     speciesId: pick(SPECIES, rng).id, stage, x: spot.x, y: spot.y, factor: RIVAL_FACTOR[strength], team: 'rival',
-  });
+  }));
+  if (world.rareRng) fighter.rare = world.rareRng() < rareChance(world.phase, world.charm > 0);
   fighter.aim = rng() < 0.5 ? { x: 1, y: 0 } : { x: -1, y: 0 };
   fighter.facing = fighter.aim.x;
   world.trainers.push({
@@ -158,6 +194,34 @@ function addTrainer(world, rng, fromPlayer) {
     pause: 0,
     sway: 1,
   });
+}
+
+/** The boss stands at their own spot and waits to be challenged. */
+function addBoss(world) {
+  const { boss, strength } = world.area;
+  const fighter = lift(world, createFighter({
+    speciesId: boss.speciesId, stage: boss.stage, x: boss.x, y: boss.y, factor: RIVAL_FACTOR[strength] * BOSS_FACTOR, team: 'rival',
+  }));
+  fighter.maxHp *= BOSS_HEALTH;
+  fighter.hp = fighter.maxHp;
+  fighter.aim = { x: -1, y: 0 };
+  fighter.facing = -1;
+  const id = world.nextTrainerId;
+  world.nextTrainerId += 1;
+  world.trainers.push({
+    id, name: boss.name, look: BOSS_LOOK, strength, boss: true, home: { x: boss.x, y: boss.y },
+    state: 'roam', x: boss.x + 62, y: boss.y, moving: false, fighter, ownSpeed: fighter.speed,
+    target: null, timer: 1, noticeCooldown: 0, pause: 0, sway: 1,
+  });
+}
+
+/** Back to the spot after a fight, then waiting there, facing the player. */
+function guard(world, trainer) {
+  const { fighter, home } = trainer;
+  if (gap(fighter, home) > 14) return { ...STILL, ...steer(fighter, home, 0.6) };
+  fighter.facing = world.player.x >= fighter.x ? 1 : -1;
+  fighter.aim = { x: fighter.facing, y: 0 };
+  return STILL;
 }
 
 function walkTrainer(world, trainer, target, speed, dt) {
@@ -191,7 +255,7 @@ const steer = (from, to, pace = 1) => {
 function notices(world, trainer) {
   const { fighter } = trainer;
   const { player } = world;
-  if (world.fight || world.inCamp || player.fainted || trainer.noticeCooldown > 0) return false;
+  if (trainer.boss || world.fight || world.inCamp || player.fainted || trainer.noticeCooldown > 0) return false;
   if (world.trainers.some((one) => one.state === 'alert')) return false;
   const distance = gap(fighter, player);
   const ahead = (player.x - fighter.x) * fighter.aim.x + (player.y - fighter.y) * fighter.aim.y > 0;
@@ -240,7 +304,7 @@ function rivalInput(world, trainer, dt, rng) {
   if (trainer.pause <= 0) {
     if (distance < 95) input.quick = true;
     else if (distance > 130 && distance < 360 && fighter.cooldowns.special === 0) input.special = true;
-    if (input.quick || input.special) trainer.pause = RIVAL_PAUSE[trainer.strength] * between(rng, 0.8, 1.3);
+    if (input.quick || input.special) trainer.pause = RIVAL_PAUSE[trainer.strength] * (trainer.boss ? BOSS_PAUSE : 1) * between(rng, 0.8, 1.3);
   }
   return input;
 }
@@ -273,6 +337,9 @@ function stepTrainer(world, trainer, dt, rng, events) {
     trainer.state = 'alert';
     trainer.timer = WARNING_TIME;
     events.push({ type: 'noticed', trainerId: trainer.id });
+  } else if (trainer.boss) {
+    input = guard(world, trainer);
+    follow(world, trainer, 62, dt);
   } else {
     trainer.timer -= dt;
     if (trainer.target && (gap(fighter, trainer.target) < 12 || trainer.timer <= 0)) {
@@ -312,9 +379,11 @@ function applyHits(world, hits, rng, events) {
       endFight(world);
       trainer.state = 'leaving';
       trainer.timer = LEAVING_TIME;
-      world.respawns.push(between(rng, 10, 18));
+      if (trainer.boss) world.bossBack = BOSS_BACK;
+      else world.respawns.push(between(rng, 10, 18));
       events.push({
         type: 'rivalFainted', trainerId: trainer.id, strength: trainer.strength, speciesId: target.speciesId, stage: target.stage,
+        rare: Boolean(target.rare), boss: Boolean(trainer.boss),
       });
     }
   }
@@ -337,6 +406,12 @@ function stepPlaces(world, events) {
     endFight(world);
     calmDown(rival);
     events.push({ type: 'escaped', trainerId: rival.id });
+  }
+  for (const chest of world.chests) {
+    if (!chest.open && gap(player, chest) < CHEST_REACH) {
+      chest.open = true;
+      events.push({ type: 'chestFound', index: chest.index });
+    }
   }
   const exit = area.exits.find((one) => gap(player, one) < one.r);
   if (exit && !world.left) {
@@ -377,6 +452,11 @@ export function stepWorld(world, input, dt, rng) {
   world.respawns = world.respawns.map((seconds) => seconds - dt);
   for (const seconds of world.respawns) if (seconds <= 0) addTrainer(world, rng, 620);
   world.respawns = world.respawns.filter((seconds) => seconds > 0);
+  world.charm = Math.max(0, world.charm - dt);
+  if (world.bossBack !== null && !world.trainers.some((one) => one.boss)) {
+    world.bossBack -= dt;
+    if (world.bossBack <= 0) addBoss(world);
+  }
   return events;
 }
 

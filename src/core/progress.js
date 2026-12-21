@@ -1,7 +1,8 @@
 // Every rule about raising creatures. Pure: each rule takes a state and returns
 // `{ state, events }` with a new state, leaving the given one untouched.
 //
-// State:   { activeId, areaId, won, celebrated?, newcomerId?, roster: [Creature] }
+// State:   { activeId, areaId, won, celebrated?, newcomerId?, roster: [Creature],
+//            seen?, rare?, badges?, chests? }  (the last four belong to ./collection.js)
 //          `won`: every line is fully evolved; `celebrated`: the winning screen has been shown
 //          `newcomerId`: a creature that joined while loading and has not been announced yet
 // Creature: { speciesId, stage: 1..5, points, food, mood, health }  (last three 0..100)
@@ -107,8 +108,14 @@ function addPoints(state, gained, rng) {
   return { state: next, events };
 }
 
-/** A fight won against a trainer of `strength` 1..6. */
-export const applyWin = (state, strength, rng) => addPoints(state, WIN_POINTS[limit(Math.round(strength), 1, 6)], rng);
+/** A fight won against a trainer of `strength` 1..6; `times` multiplies the points (a boss beaten for the first time). */
+export const applyWin = (state, strength, rng, times = 1) => addPoints(state, WIN_POINTS[limit(Math.round(strength), 1, 6)] * times, rng);
+
+/** Points from somewhere else than a fight, such as a treasure chest. */
+export const applyBonus = (state, points, rng) => addPoints(state, points, rng);
+
+/** A treat from a chest: the active creature is full and happy. */
+export const applyTreat = (state) => ({ state: updateActive(state, { food: 100, mood: 100 }), events: [] });
 
 /** `action` is 'feed', 'pet' or 'play'. Only what was really missing is restored and scored. */
 export function applyCare(state, action, rng) {

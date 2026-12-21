@@ -1,4 +1,6 @@
-// The six areas, in rising order of strength. Distances are in world units
+// The six areas, in rising order of strength. Each has a boss who stands still and
+// gives a badge the first time they are beaten, two treasure chests, and the weathers
+// it can have ('sun', 'rain', 'snow', 'embers' or 'none'), one drawn on entering. Distances are in world units
 // (one unit is one CSS pixel on screen).
 
 const parse = (kind, r, points) => points.map(([x, y]) => ({ x, y, r, kind }));
@@ -14,6 +16,9 @@ export const AREAS = [
       ...parse('rock', 38, [[1560, 820], [1060, 420]]),
     ],
     rivalStage: [1, 1],
+    boss: { x: 1960, y: 1240, name: 'Rosa', speciesId: 'fernip', stage: 2, badge: 'leaf' },
+    chests: [{ x: 251, y: 240 }, { x: 1371, y: 200 }],
+    weather: ['sun', 'sun', 'rain'],
   },
   {
     id: 'forest', name: 'Forest', strength: 2, width: 2200, height: 1500,
@@ -29,6 +34,9 @@ export const AREAS = [
       ...parse('rock', 38, [[880, 900], [1960, 600]]),
     ],
     rivalStage: [1, 2],
+    boss: { x: 1680, y: 960, name: 'Bram', speciesId: 'musowl', stage: 3, badge: 'acorn' },
+    chests: [{ x: 393, y: 230 }, { x: 1633, y: 210 }],
+    weather: ['sun', 'rain'],
   },
   {
     id: 'beach', name: 'Beach', strength: 3, width: 2200, height: 1500,
@@ -43,6 +51,9 @@ export const AREAS = [
       ...parse('rock', 44, [[1380, 1180], [1940, 1100], [960, 440]]),
     ],
     rivalStage: [2, 2],
+    boss: { x: 1520, y: 560, name: 'Marisol', speciesId: 'puddlekin', stage: 3, badge: 'shell' },
+    chests: [{ x: 403, y: 260 }, { x: 1157, y: 1130 }],
+    weather: ['sun', 'sun', 'rain'],
   },
   {
     id: 'cave', name: 'Cave', strength: 4, width: 2200, height: 1500,
@@ -57,6 +68,9 @@ export const AREAS = [
       ...parse('rock', 42, [[1280, 480], [300, 860]]),
     ],
     rivalStage: [2, 3],
+    boss: { x: 1200, y: 1200, name: 'Flint', speciesId: 'cobblet', stage: 4, badge: 'crystal' },
+    chests: [{ x: 309, y: 310 }, { x: 1269, y: 190 }],
+    weather: ['none'],
     gentleTrainers: 2, // at least this many are kept at the lowest stage
   },
   {
@@ -73,6 +87,9 @@ export const AREAS = [
       ...parse('rock', 38, [[1760, 440], [1260, 860]]),
     ],
     rivalStage: [2, 4],
+    boss: { x: 1680, y: 680, name: 'Yuki', speciesId: 'nippet', stage: 5, badge: 'snowflake' },
+    chests: [{ x: 353, y: 260 }, { x: 1133, y: 290 }],
+    weather: ['sun', 'snow', 'snow'],
     gentleTrainers: 1,
   },
   {
@@ -86,6 +103,9 @@ export const AREAS = [
       ...parse('lantern', 24, [[920, 300], [1440, 300], [380, 740], [1320, 1180]]),
     ],
     rivalStage: [2, 5],
+    boss: { x: 1760, y: 1120, name: 'Soleil', speciesId: 'tizzo', stage: 5, badge: 'flame' },
+    chests: [{ x: 311, y: 290 }, { x: 1851, y: 230 }],
+    weather: ['sun', 'embers'],
     gentleTrainers: 1,
   },
 ];
