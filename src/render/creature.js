@@ -19,9 +19,14 @@ import { mossnooze } from './creatures/mossnooze.js';
 import { toastling } from './creatures/toastling.js';
 import { wickmouse } from './creatures/wickmouse.js';
 import { axibub } from './creatures/axibub.js';
+import { plippo } from './creatures/plippo.js';
+import { zipwing } from './creatures/zipwing.js';
+import { geckaglow } from './creatures/geckaglow.js';
+import { flitnap } from './creatures/flitnap.js';
+import { inkitten } from './creatures/inkitten.js';
 
 /** Each stage is { box: [left, top, right, bottom] in its own units, draw(kit) }. */
-const CREATURES = { fernip, cindle, puddlekin, fizzbug, glimsy, musowl, scruffet, cobblet, breezle, nippet, scintillo, tizzo, fawnbud, mossnooze, toastling, wickmouse, axibub };
+const CREATURES = { fernip, cindle, puddlekin, fizzbug, glimsy, musowl, scruffet, cobblet, breezle, nippet, scintillo, tizzo, fawnbud, mossnooze, toastling, wickmouse, axibub, plippo, zipwing, geckaglow, flitnap, inkitten };
 /** Share of the box a stage fills; the rest is room to hop and lunge. */
 const FILL = [0.76, 0.84, 0.91, 0.93, 0.95];
 const LINE = 0.023;
