@@ -108,3 +108,34 @@ export const glimsy = [
     },
   },
 ];
+
+// Nightveil and Eclipsora: wings wide as the night sky, then a dark sun with a bright rim.
+const duskmantle = glimsy[2].draw;
+function nightWings(k) {
+  k.both((side) => k.at(0, 0, k.droop * 8 - k.raise * 4, () => {
+    k.smooth([[4, -50], [26, -96], [52, -122], [72, -116], [70, -92], [76, -70], [62, -46], [40, -30], [14, -34]], NIGHT, { shade: 5 });
+    for (const [x, y, r] of [[52, -104, 4.5], [62, -80, 3.6], [36, -70, 3], [48, -52, 3.4], [28, -92, 2.6]]) k.star(x, y, r, LIGHT, { width: k.line * 0.5 });
+    moon(k, 60, -100, 7, side * 30);
+  }, flap(k, 2.5, 0.08), 1));
+}
+glimsy.push(
+  {
+    box: [-82, -130, 82, 3.5],
+    draw(k) {
+      nightWings(k);
+      duskmantle(k);
+    },
+  },
+  {
+    box: [-67, -151, 67, 3.5],
+    draw(k) {
+      k.at(0, -84, k.t * 6, () => {
+        k.glow(0, 0, 66, LIGHT);
+        for (let i = 0; i < 16; i += 1) k.drop(0, 0, 54 + (i % 2) * 8, 7, i * 22.5, i % 2 ? LIGHT : '#f6e6b5', { width: k.line * 0.6 });
+        k.blob(0, 0, 44, 44, '#4f4470', { width: k.line });
+        k.spot(-14, -14, 10, 6, '#6c5e92', -40);
+      });
+      duskmantle(k);
+    },
+  },
+);

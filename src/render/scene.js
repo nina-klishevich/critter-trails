@@ -13,10 +13,10 @@ import { drawCreature } from './creature.js';
 export { INK };
 export const FONT = "ui-rounded, 'Arial Rounded MT Bold', system-ui, sans-serif";
 /** Side of the drawing box by stage, in world units. */
-export const CREATURE_SIZE = { 1: 88, 2: 112, 3: 140 };
+export const CREATURE_SIZE = { 1: 88, 2: 112, 3: 140, 4: 156, 5: 174 };
 
 /** The same at the height of a giant special. */
-export const GIANT_SIZE = { 1: 190, 2: 220, 3: 250 };
+export const GIANT_SIZE = { 1: 190, 2: 220, 3: 250, 4: 268, 5: 286 };
 const BALL_RADIUS = 40;
 const TAG_HEIGHT = 42; // room for the name and health over a trainer's creature
 
@@ -485,7 +485,7 @@ function drawShots(ctx, fighter, view, time, above = 0) {
       continue;
     }
     if (style === 'whirl') {
-      drawWhirl(ctx, shot, time);
+      drawWhirl(ctx, shot, time, attacksOf(fighter).special.tint);
       continue;
     }
     const y = shot.y - 32;
@@ -643,7 +643,7 @@ export function drawArena(ctx, arena, view, time) {
   ctx.restore();
 }
 
-/** Three dots showing how far a creature has evolved, starting at x. */
+/** One dot per stage, showing how far a creature has evolved, starting at x. */
 export function drawStageDots(ctx, stage, x, y, r = 7) {
   for (let i = 0; i < LAST_STAGE; i += 1) disc(ctx, x + i * r * 2.6, y, r, r, i < stage ? '#ebae73' : '#ffffff', 3);
 }

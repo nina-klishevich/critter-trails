@@ -133,3 +133,42 @@ export const fizzbug = [
     },
   },
 ];
+
+// Voltshell and Tempestarab: armour that hums with light, then wings made of lightning.
+const thundermite = fizzbug[2].draw;
+function armour(k) {
+  for (const side of [-1, 1]) {
+    k.blob(2 + side * 24, -54, 10, 7, YELLOW, { turn: side * 30, shade: 3 });
+    bolt(k, 2 + side * 24, -54, 0.7, side * 30, SPARK);
+  }
+  k.smooth([[-12, -52], [2, -58], [16, -52], [14, -40], [2, -36], [-10, -40]], '#d7c3e0', { shade: 3 });
+  k.blob(2, -46, 5, 5, SPARK, { width: k.line * 0.7 });
+}
+fizzbug.push(
+  {
+    box: [-54, -116, 58, 0.4],
+    draw(k) {
+      k.glow(2, -60, 52 + k.sway(6, 3), SPARK);
+      thundermite(k);
+      armour(k);
+    },
+  },
+  {
+    box: [-79, -131, 79, 0.4],
+    draw(k) {
+      k.both(() => k.at(10, -70, -k.raise * 14 + k.droop * 26 + k.sway(5, 3), () => {
+        for (const [turn, long] of [[30, 60], [60, 66], [92, 54]]) {
+          k.at(0, 0, turn, () => {
+            k.drop(0, 0, long, 18, 0, '#d8f4f6');
+            k.stroke([[0, -6], [-4, -long * 0.35], [4, -long * 0.55], [0, -long * 0.85]], '#7cc8d8', k.line * 1.2);
+          });
+        }
+      }));
+      thundermite(k);
+      armour(k);
+      if (k.pose !== 'faint') {
+        for (const side of [-1, 1]) bolt(k, 2 + side * (40 + k.sway(9, 2)), -96, 1.3, side * 12, YELLOW);
+      }
+    },
+  },
+);

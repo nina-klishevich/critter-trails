@@ -114,3 +114,49 @@ export const fernip = [
     },
   },
 ];
+
+// Grovemantle and Eldenroot: a small wood grows on the old back, then a great tree in flower.
+const BLOSSOM = '#f2b8c8';
+const thornoak = fernip[2].draw;
+function tree(k, x, y, high, crown, phase) {
+  k.tube([[x, y], [x + k.sway(1.5, 1.5, phase) * 0.5, y - high * 0.6], [x + k.sway(1.5, 2, phase), y - high]], crown * 0.22, BARK);
+  k.fluff(x + k.sway(1.5, 2, phase), y - high - crown * 0.5, crown, crown * 0.78, 9, phase % 2 ? DEEP : GREEN, { shade: 3 });
+}
+fernip.push(
+  {
+    box: [-63, -143, 60, 1.7],
+    draw(k) {
+      tree(k, -40, -40, 46, 15, 1);
+      tree(k, -20, -58, 58, 18, 2);
+      tree(k, 2, -60, 44, 14, 3);
+      thornoak(k);
+      // Toadstools at its feet.
+      for (const [x, r] of [[-44, 6], [-36, 4.5]]) {
+        k.blob(x, -r * 0.9, r * 0.45, r * 0.9, CREAM);
+        k.blob(x, -r * 1.7, r, r * 0.6, '#d98a80');
+        k.spot(x - r * 0.3, -r * 1.9, r * 0.2, r * 0.15, '#ffffff');
+      }
+    },
+  },
+  {
+    box: [-77, -153, 60, 0.4],
+    draw(k) {
+      k.glow(-14, -104, 48, '#f7d6df');
+      k.tube([[-14, -50], [-16, -72], [-12, -90]], 14, BARK);
+      for (const [x, y, rx, ry, color] of [[-44, -88, 26, 20, DEEP], [16, -88, 26, 20, DEEP], [-30, -112, 28, 21, GREEN], [4, -114, 28, 21, GREEN], [-14, -126, 26, 18, DEEP]]) {
+        k.fluff(x + k.sway(1.2, 1.5, x), y, rx, ry, 9, color, { shade: 3 });
+      }
+      for (const [x, y] of [[-46, -94], [-30, -118], [-10, -132], [10, -116], [22, -92], [-18, -102], [-52, -76], [30, -80], [-2, -94]]) {
+        k.star(x + k.sway(1.2, 1.5, x), y, 6, BLOSSOM, { inner: 0.55, width: k.line * 0.7 });
+        k.spot(x + k.sway(1.2, 1.5, x), y, 1.8, 1.8, '#f6e3a0');
+      }
+      // Roots across the ground.
+      for (const side of [-1, 1]) k.tube([[-4, -12], [-4 + side * 30, -8], [-4 + side * 52, -6]], 5, BARK);
+      thornoak(k);
+      for (let i = 0; i < 3; i += 1) {
+        const fall = (k.t * 0.3 + i * 0.33) % 1;
+        k.star(-50 + i * 34 + Math.sin(k.t + i) * 6, -84 + fall * 74, 4, BLOSSOM, { inner: 0.55, width: k.line * 0.5 });
+      }
+    },
+  },
+);

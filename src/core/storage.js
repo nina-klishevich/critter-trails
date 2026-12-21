@@ -3,7 +3,7 @@
 
 import { getArea } from '../data/areas.js';
 import { SPECIES, getSpecies } from '../data/species.js';
-import { LAST_STAGE, createCreature, decay, hasWon, pointsNeeded } from './progress.js';
+import { JOIN_STAGE, LAST_STAGE, createCreature, decay, hasWon, pointsNeeded } from './progress.js';
 
 const KEY = 'critter-trails-save';
 const VERSION = 1;
@@ -33,9 +33,9 @@ function repairState(raw) {
   }
   if (roster.length === 0) return null;
   let newcomerId = roster.some((one) => one.speciesId === raw.newcomerId) ? raw.newcomerId : null;
-  // With everyone fully evolved and some lines missing, nobody new could ever join.
-  // So it is with a finished save from before a line was added to the game.
-  if (roster.length < SPECIES.length && roster.every((one) => one.stage === LAST_STAGE)) {
+  // With everyone past the stage that brings a friend and some lines missing, nobody new could
+  // ever join. So it is with a save from before a line was added to the game.
+  if (roster.length < SPECIES.length && roster.every((one) => one.stage >= JOIN_STAGE)) {
     newcomerId = SPECIES.find(({ id }) => !roster.some((one) => one.speciesId === id)).id;
     roster.push(createCreature(newcomerId));
   }

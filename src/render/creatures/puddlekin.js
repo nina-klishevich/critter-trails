@@ -104,3 +104,43 @@ export const puddlekin = [
     },
   },
 ];
+
+// Tidewarden and Oceanarch: a shell shield on a breaking wave, then a crown of waves.
+const torrentusk = puddlekin[2].draw;
+function wave(k) {
+  k.smooth([[-50, 0], [-52, -10], [-38, -22], [-22, -14], [-6, -20], [12, -12], [28, -20], [40, -14], [48, -4], [42, 2]], DEEP, { shade: 3 });
+  for (const [x, y] of [[-38, -22], [-6, -20], [28, -20]]) k.blob(x + k.sway(2, 2, x), y, 6, 4.5, '#ffffff', { width: k.line * 0.7 });
+}
+function shield(k) {
+  const up = k.raise * 20;
+  k.at(36, -42 - up, -12 + k.sway(1.6, 3), () => {
+    fanShell(k, 0, 16, 32, 0, SHELLS[0]);
+    k.blob(0, -4, 4, 4, SHELLS[1]);
+  });
+}
+puddlekin.push(
+  {
+    box: [-61, -105, 57, 3.9],
+    draw(k) {
+      wave(k);
+      torrentusk(k);
+      shield(k);
+    },
+  },
+  {
+    box: [-61, -133, 57, 3.9],
+    draw(k) {
+      k.at(3, -96 + k.nod, 0, () => {
+        [-60, -30, 0, 30, 60].forEach((turn, i) => {
+          k.drop(0, 0, 34 - Math.abs(turn) * 0.15, 14, turn + k.sway(2, 4, i), i % 2 ? BLUE : DEEP, { bend: 5 });
+          const r = (turn * Math.PI) / 180;
+          k.blob(Math.sin(r) * (30 - Math.abs(turn) * 0.13), -Math.cos(r) * (30 - Math.abs(turn) * 0.13), 4.5, 4.5, '#ffffff', { width: k.line * 0.6 });
+        });
+      });
+      wave(k);
+      torrentusk(k);
+      shield(k);
+      k.at(3, -96 + k.nod, 0, () => k.star(0, -6, 7, SHELLS[2], { width: k.line * 0.7 }));
+    },
+  },
+);

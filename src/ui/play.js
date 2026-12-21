@@ -243,7 +243,7 @@ function drawStatus(ctx, app, world) {
   const share = world.player.hp / world.player.maxHp;
   drawPanel(ctx, { x: 18, y: 18, w: 350, h: 138 });
   drawText(ctx, stageName(one), 38, 44, { size: 25, align: 'left', maxWidth: 220 });
-  drawStageDots(ctx, one.stage, 300, 44);
+  drawStageDots(ctx, one.stage, 285, 44, 6);
   drawBar(ctx, { x: 36, y: 64, w: 314, h: 22, value: share, color: healthColor(share), label: `Health ${Math.ceil(share * 100)}%` });
   const needed = pointsNeeded(one.stage);
   drawBar(ctx, {

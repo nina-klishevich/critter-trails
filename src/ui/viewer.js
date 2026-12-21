@@ -15,7 +15,7 @@ const TURN_KEYS = { ArrowLeft: -1, ArrowRight: 1 };
 
 /** `openStage` gives the 3D stage; tests pass their own. */
 export function createViewerScreen(app, openStage = createOwlStage) {
-  const { stages } = getSpecies('tizzo');
+  const stages = getSpecies('tizzo').stages.slice(0, 3); // the 3D models
   let owls = null; // the 3D stage, kept once made
   let failed = false;
   let open = false;

@@ -103,3 +103,43 @@ export const scruffet = [
     },
   },
 ];
+
+// Steelmaul and Titansett: steel gauntlets and a cape, then a champion's belt.
+const ironbrawn = scruffet[2].draw;
+function cape(k, long) {
+  k.smooth([[-34, -76], [34, -76], [44, -60], [40 + k.sway(2, 3), -60 + long], [0, -56 + long + k.sway(2, 2, 1)], [-44 + k.sway(2, 3, 2), -60 + long], [-46, -60]], RED, { shade: 5 });
+}
+function gauntlets(k) {
+  const up = k.raise * 26;
+  const jab = k.sway(2.2, 1);
+  for (const side of [-1, 1]) {
+    const [x, y] = [1.5 + side * 38, -19 - up + jab * side];
+    k.blob(x, y, 19, 17, '#c7ccd4', { turn: side * 8, shade: 4 });
+    for (const dx of [-8, 0, 8]) k.blob(x + dx, y - 12, 3, 3, '#eef0f4', { width: k.line * 0.6 });
+    k.stroke([[x - 14, y + 4], [x + 14, y + 4]], '#938b93', k.line * 0.9);
+  }
+}
+scruffet.push(
+  {
+    box: [-58, -111, 61, 1.3],
+    draw(k) {
+      cape(k, 40);
+      ironbrawn(k);
+      gauntlets(k);
+    },
+  },
+  {
+    box: [-58, -111, 61, 2.4],
+    draw(k) {
+      cape(k, 54);
+      ironbrawn(k);
+      k.taper([[-22, -24], [1, -18], [25, -24]], 13, 13, '#e3b45f');
+      k.blob(1, -21, 12, 10, '#f3d58b', { shade: 3 });
+      k.star(1, -21, 6, '#fff3cf', { width: k.line * 0.6 });
+      gauntlets(k);
+      k.at(0, k.nod, 0, () => {
+        for (const side of [-1, 1]) for (let i = 0; i < 4; i += 1) k.drop(2 + side * (10 + i * 7), -94 + i * 4, 10, 4.5, side * (30 + i * 18), '#9bb77c', { width: k.line * 0.6 });
+      });
+    },
+  },
+);

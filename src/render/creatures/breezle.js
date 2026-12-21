@@ -95,3 +95,34 @@ export const breezle = [
     },
   },
 ];
+
+// Cyclonfin and Skyregent: a whirl of wind around it, then a cape of cloud and a small crown.
+const stormcrest = breezle[2].draw;
+function whirlwind(k) {
+  k.spiral(-8, -64, 56, 1.15, '#ffffff', k.line * 3.4, k.t * 1.8, 30);
+  k.spiral(-8, -64, 56, 1.15, MINT, k.line * 1.8, k.t * 1.8, 30);
+}
+breezle.push(
+  {
+    box: [-70, -124, 50, 0],
+    draw(k) {
+      whirlwind(k);
+      stormcrest(k);
+      for (const [x, y] of [[30, -40], [-50, -96]]) k.spiral(x, y, 7, 1.4, TEAL, k.line, k.t * 3);
+    },
+  },
+  {
+    box: [-76, -124, 50, 0],
+    draw(k) {
+      for (const [x, y, rx, ry] of [[-34, -76, 26, 18], [-44, -48, 24, 18], [-46, -22, 22, 16], [-24, -98, 22, 15]]) {
+        k.fluff(x + k.sway(1.4, 2, x), y, rx, ry, 9, CLOUD, { shade: 3 });
+      }
+      whirlwind(k);
+      stormcrest(k);
+      k.at(10, -110 + k.nod, k.sway(2, 3), () => {
+        k.poly([[-10, 4], [-12, -8], [-5, -2], [0, -12], [5, -2], [12, -8], [10, 4]], '#f2d36b', { width: k.line * 0.8 });
+        k.spot(0, -1, 2.2, 2.2, CORAL);
+      });
+    },
+  },
+);

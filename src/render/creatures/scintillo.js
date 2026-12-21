@@ -159,3 +159,34 @@ export const scintillo = [
     },
   },
 ];
+
+// Scintiluna and Scintistella: still the blue dragon with blue wings and a white tummy. A pale moon
+// rises behind it, then a ring of golden stars turns about its head.
+const scintidrago = scintillo[2].draw;
+function moonBehind(k) {
+  const [x, y, r] = [-36, -104, 25];
+  k.glow(x, y, r * 1.6, '#dfe8fb');
+  k.blob(x, y, r, r, '#eef2fc', { shade: 3 });
+  for (const [dx, dy, size] of [[-8, -6, 6], [7, 4, 4.5], [-3, 11, 3.5]]) k.spot(x + dx, y + dy, size, size, '#d6def2');
+}
+scintillo.push(
+  {
+    box: [-80, -147, 69, 2.7],
+    draw(k) {
+      moonBehind(k);
+      scintidrago(k);
+      for (const [x, y] of [[-52, -60], [44, -98], [50, -40]]) k.star(x, y, 4 + k.sway(4, 1, x), '#eef2fc', { points: 4, inner: 0.4, width: k.line * 0.5 });
+    },
+  },
+  {
+    box: [-67, -141, 67, 2.7],
+    draw(k) {
+      k.glow(3, -84, 56, GLINT);
+      scintidrago(k);
+      for (let i = 0; i < 7; i += 1) {
+        const a = k.t * 0.8 + (i / 7) * Math.PI * 2;
+        k.star(3 + Math.cos(a) * 54, -112 + Math.sin(a) * 12, 6.5, GOLD, { turn: a, width: k.line * 0.6 });
+      }
+    },
+  },
+);

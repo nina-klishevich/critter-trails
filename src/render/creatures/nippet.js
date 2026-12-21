@@ -110,3 +110,39 @@ export const nippet = [
     },
   },
 ];
+
+// Avalanchorn and Polarcrown: horns of ice as big as boughs, then northern lights in its fleece.
+const glacihorn = nippet[2].draw;
+function bigHorns(k) {
+  k.at(15, -66 + k.nod, 0, () => {
+    horn(k, [[-4, -10], [-16, -40], [-42, -56], [-66, -44], [-66, -20], [-52, -14], [-50, -26]], 20, 4);
+    horn(k, [[8, -12], [22, -38], [44, -44], [52, -28], [44, -18]], 14, 3, '#94c8e1');
+  });
+}
+nippet.push(
+  {
+    box: [-74, -132, 73, 0.4],
+    draw(k) {
+      bigHorns(k);
+      for (const [x, y, long, turn] of [[-44, -44, 30, -64], [-6, -64, 26, 4]]) icicle(k, x, y, long, 10, turn);
+      glacihorn(k);
+    },
+  },
+  {
+    box: [-77, -140, 75, 0.4],
+    draw(k) {
+      const was = k.ctx.globalAlpha;
+      k.ctx.globalAlpha = was * 0.75;
+      ['#b9e6c9', '#c6b8ec', '#aedbee'].forEach((color, i) => {
+        k.taper(Array.from({ length: 7 }, (_, j) => [-70 + j * 20, -100 - i * 12 + Math.sin(k.t * 1.4 + j + i) * 6 + Math.abs(j - 3) * 8]), 12, 12, color, { outline: null });
+      });
+      k.ctx.globalAlpha = was;
+      bigHorns(k);
+      for (const [x, y, long, turn] of [[-44, -44, 30, -64], [-6, -64, 26, 4]]) icicle(k, x, y, long, 10, turn);
+      glacihorn(k);
+      k.at(15, -66 + k.nod, 0, () => {
+        for (const [x, r] of [[-4, 7], [8, 9], [20, 7]]) k.star(x, -28 - r, r, GLINT, { points: 6, inner: 0.45, width: k.line * 0.6 });
+      });
+    },
+  },
+);

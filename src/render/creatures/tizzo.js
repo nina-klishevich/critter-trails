@@ -149,3 +149,37 @@ export const tizzo = [
     },
   },
 ];
+
+// Fenisole and Feniaurora: a sun rises behind the phoenix, then ribbons in the colours of dawn.
+const fenifiamma = tizzo[2].draw;
+function sunBehind(k, r) {
+  k.at(0, -74, k.t * 10, () => {
+    k.glow(0, 0, r * 1.5, GLOW);
+    for (let i = 0; i < 12; i += 1) k.drop(0, 0, r * 1.3 + (i % 2) * 8, 11, i * 30, i % 2 ? FLAME : YELLOW);
+    k.blob(0, 0, r, r, GLOW, { width: k.line * 0.8 });
+  });
+}
+tizzo.push(
+  {
+    box: [-69, -134, 63, 5.2],
+    draw(k) {
+      sunBehind(k, 38);
+      fenifiamma(k);
+    },
+  },
+  {
+    box: [-93, -146, 93, 5.2],
+    draw(k) {
+      // Great dawn-coloured feathers fanned out behind the wings.
+      k.both(() => k.at(16, -62, k.sway(2, 3) - k.raise * 8 + k.droop * 30, () => {
+        [[38, '#c9b8e8'], [58, '#f4b8c4'], [80, '#f6c3a0'], [102, '#f4b8c4']].forEach(([turn, color], i) => {
+          k.drop(0, 0, 84 - i * 8, 22, turn - 12, color, { width: k.line * 0.8 });
+          k.at(0, 0, turn - 12, () => k.drop(0, -22, 44 - i * 4, 8, 0, '#fff0f3', { outline: null }));
+        });
+      }));
+      sunBehind(k, 30);
+      fenifiamma(k);
+      for (const [x, y] of [[-46, -96], [44, -104], [52, -24]]) k.star(x, y, 4 + k.sway(4, 1, x), '#f4b8c4', { points: 4, inner: 0.4, width: k.line * 0.5 });
+    },
+  },
+);

@@ -102,3 +102,35 @@ export const cobblet = [
     },
   },
 ];
+
+// Citadillo and Everpeak: a little castle on its back, then a snow-capped mountain.
+const monolodon = cobblet[2].draw;
+function tower(k, x, base, high, w) {
+  const top = base - high;
+  k.poly([[x - w, base], [x - w, top], [x - w, top - 7], [x - w * 0.45, top - 7], [x - w * 0.45, top], [x + w * 0.1, top], [x + w * 0.1, top - 7], [x + w * 0.6, top - 7], [x + w * 0.6, top], [x + w, top], [x + w, base]], STONES[0], { shade: 4 });
+  k.blob(x, top + high * 0.35, w * 0.28, w * 0.42, '#6d6472');
+  for (const y of [top + high * 0.6, top + high * 0.8]) k.stroke([[x - w, y], [x + w, y]], DEEP, k.line * 0.6);
+}
+cobblet.push(
+  {
+    box: [-69, -129, 62, 0.4],
+    draw(k) {
+      tower(k, -30, -40, 52, 12);
+      tower(k, 2, -56, 46, 11);
+      k.stroke([[2, -109], [2, -126]], DEEP, k.line * 1.2);
+      k.poly([[2, -126], [20 + k.sway(4, 3), -121], [2, -114]], '#e39b8c', { width: k.line * 0.8 });
+      monolodon(k);
+    },
+  },
+  {
+    box: [-69, -125, 62, 0.4],
+    draw(k) {
+      k.poly([[-64, -30], [-36, -86], [-18, -76], [-4, -122], [24, -64], [40, -40]], STONES[1], { shade: 6 });
+      k.poly([[-14, -96], [-4, -122], [8, -94], [2, -98], [-4, -90], [-8, -98]], '#ffffff');
+      k.poly([[-44, -70], [-36, -86], [-28, -72], [-36, -76]], '#ffffff');
+      for (const [x, y] of [[-22, -66], [8, -76]]) k.spot(x, y, 4 + k.sway(3, 1, x), 4 + k.sway(3, 1, x), RUNE);
+      monolodon(k);
+      for (const [x, y, r] of [[-50, -42, 6], [26, -50, 5]]) k.fluff(x, y, r * 1.2, r * 0.7, 7, MOSS, { width: k.line * 0.8 });
+    },
+  },
+);

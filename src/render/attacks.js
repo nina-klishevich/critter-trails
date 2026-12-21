@@ -5,6 +5,7 @@
 // place where it hits. A mark (see `marks`) is what an attack leaves; its `age` runs 0..1.
 
 import { INK, disc, shape } from './ink.js';
+import { tint as shade } from './creatures/kit.js';
 
 const WATER = '#7ebdde';
 const FOAM = '#c1e4f1';
@@ -30,7 +31,7 @@ function line(ctx, points, width, color) {
 }
 
 /** Where a fall will land: drawn under the creatures, filling up until it does. */
-export function drawFallMarker(ctx, { style, x, y, radius, time, total }) {
+export function drawFallMarker(ctx, { style, tint, x, y, radius, time, total }) {
   const share = 1 - time / total;
   ctx.save();
   disc(ctx, x, y, radius, radius, 'rgba(79, 59, 53, 0.2)', 0);
@@ -39,19 +40,19 @@ export function drawFallMarker(ctx, { style, x, y, radius, time, total }) {
   ctx.ellipse(x, y, radius, radius, 0, 0, Math.PI * 2);
   ctx.setLineDash([13, 9]);
   ctx.lineWidth = 5;
-  ctx.strokeStyle = { rocks: '#9a795c', downpour: '#5091bf', embers: '#c4694a', dive: '#b9553f', sun: '#cf9440', storm: '#7d72af' }[style];
+  ctx.strokeStyle = tint ? shade(tint, -0.4) : { rocks: '#9a795c', downpour: '#5091bf', embers: '#c4694a', dive: '#b9553f', sun: '#cf9440', storm: '#7d72af' }[style];
   ctx.stroke();
   ctx.restore();
 }
 
-function waterBlob(ctx, x, y, r) {
+function waterBlob(ctx, x, y, r, fill = WATER) {
   ctx.beginPath();
   ctx.moveTo(x, y - r * 1.9);
   ctx.bezierCurveTo(x + r * 0.5, y - r, x + r, y - r * 0.5, x + r, y);
   ctx.arc(x, y, r, 0, Math.PI);
   ctx.bezierCurveTo(x - r, y - r * 0.5, x - r * 0.5, y - r, x, y - r * 1.9);
   ctx.closePath();
-  ctx.fillStyle = WATER;
+  ctx.fillStyle = fill;
   ctx.fill();
   ctx.lineWidth = 3.5;
   ctx.lineJoin = 'round';
@@ -61,7 +62,7 @@ function waterBlob(ctx, x, y, r) {
 }
 
 /** A ball of fire with a pale heart, its flame streaming back against the direction it flies in. */
-function ember(ctx, x, y, r, dx, dy, time = 0) {
+function ember(ctx, x, y, r, dx, dy, time = 0, fire = FIRE) {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(Math.atan2(dy, dx));
@@ -72,13 +73,13 @@ function ember(ctx, x, y, r, dx, dy, time = 0) {
   ctx.arc(0, 0, r, -Math.PI / 2, Math.PI / 2);
   ctx.quadraticCurveTo(-r * 0.7, r * 0.9, -tail, 0);
   ctx.closePath();
-  ctx.fillStyle = FIRE;
+  ctx.fillStyle = fire;
   ctx.fill();
   ctx.lineWidth = 3.5;
   ctx.lineJoin = 'round';
   ctx.strokeStyle = INK;
   ctx.stroke();
-  disc(ctx, r * 0.1, 0, r * 0.55, r * 0.5, GLOW, 0);
+  disc(ctx, r * 0.1, 0, r * 0.55, r * 0.5, fire === FIRE ? GLOW : shade(fire, 0.55), 0);
   ctx.restore();
 }
 
@@ -111,7 +112,8 @@ function flame(ctx, x, y, tall) {
 }
 
 /** The flying fire tornado: stacked rings, wider to the top, that sway as they turn. */
-export function drawWhirl(ctx, { x, y, travelled }, time) {
+export function drawWhirl(ctx, { x, y, travelled }, time, tint = null) {
+  const [fire, glow] = tint ? [tint, shade(tint, 0.55)] : [FIRE, GLOW];
   const grown = Math.min(1, 0.45 + travelled / 160);
   ctx.save();
   ctx.translate(x, y);
@@ -120,49 +122,50 @@ export function drawWhirl(ctx, { x, y, travelled }, time) {
   for (let i = 0; i < 6; i += 1) {
     const sway = Math.sin(time * 13 + i * 0.9) * (3 + i);
     const [rx, ry] = [11 + i * 5.5, 6 + i * 1.7];
-    disc(ctx, sway, -7 - i * 14, rx, ry, i % 2 ? GLOW : FIRE, 3.5);
+    disc(ctx, sway, -7 - i * 14, rx, ry, i % 2 ? glow : fire, 3.5);
     // A streak that runs round the front of the ring.
     const at = (time * 2.2 + i * 0.31) % 1;
     disc(ctx, sway + (at - 0.5) * rx * 1.5, -5 - i * 14, rx * 0.2, ry * 0.3, '#fff6dc', 0);
   }
   for (let i = 0; i < 4; i += 1) {
     const turn = time * 8 + (i * Math.PI) / 2;
-    disc(ctx, Math.cos(turn) * 42, -44 - i * 10 + Math.sin(turn) * 9, 4.5, 4.5, i % 2 ? GLOW : FIRE, 2.5);
+    disc(ctx, Math.cos(turn) * 42, -44 - i * 10 + Math.sin(turn) * 9, 4.5, 4.5, i % 2 ? glow : fire, 2.5);
   }
   ctx.restore();
 }
 
 /** A small sun with turning rays, hanging at (x, y). */
-function smallSun(ctx, x, y, r, time) {
+function smallSun(ctx, x, y, r, time, tint = null) {
+  const [ray, face, shine] = tint ? [shade(tint, -0.12), tint, shade(tint, 0.6)] : [FIRE, '#f7cf7c', '#fff0c0'];
   ctx.save();
   ctx.translate(x, y);
   disc(ctx, 0, 0, r * 2, r * 2, 'rgba(251, 220, 146, 0.35)', 0);
   ctx.rotate(time * 1.2);
   for (let i = 0; i < 8; i += 1) {
     ctx.rotate(Math.PI / 4);
-    shape(ctx, [[-r * 0.3, -r * 0.9], [0, -r * 1.55], [r * 0.3, -r * 0.9]], FIRE, 3);
+    shape(ctx, [[-r * 0.3, -r * 0.9], [0, -r * 1.55], [r * 0.3, -r * 0.9]], ray, 3);
   }
-  disc(ctx, 0, 0, r, r, '#f7cf7c', 4);
-  disc(ctx, -r * 0.25, -r * 0.25, r * 0.4, r * 0.34, '#fff0c0', 0);
+  disc(ctx, 0, 0, r, r, face, 4);
+  disc(ctx, -r * 0.25, -r * 0.25, r * 0.4, r * 0.34, shine, 0);
   ctx.restore();
 }
 
-function rock(ctx, x, y, r, turn) {
+function rock(ctx, x, y, r, turn, fill = '#bc9f82') {
   ctx.save();
   ctx.translate(x, y);
   ctx.rotate(turn);
-  shape(ctx, [[-r, r * 0.2], [-r * 0.7, -r * 0.7], [r * 0.1, -r], [r * 0.9, -r * 0.45], [r, r * 0.35], [r * 0.2, r * 0.95], [-r * 0.6, r * 0.8]], '#bc9f82', 3.5);
-  shape(ctx, [[-r * 0.5, -r * 0.45], [r * 0.05, -r * 0.7], [r * 0.4, -r * 0.35], [-r * 0.1, -r * 0.1]], '#dac2a5', 0.01);
+  shape(ctx, [[-r, r * 0.2], [-r * 0.7, -r * 0.7], [r * 0.1, -r], [r * 0.9, -r * 0.45], [r, r * 0.35], [r * 0.2, r * 0.95], [-r * 0.6, r * 0.8]], fill, 3.5);
+  shape(ctx, [[-r * 0.5, -r * 0.45], [r * 0.05, -r * 0.7], [r * 0.4, -r * 0.35], [-r * 0.1, -r * 0.1]], fill === '#bc9f82' ? '#dac2a5' : shade(fill, 0.4), 0.01);
   ctx.restore();
 }
 
 /** The cloud hangs lower near the top of the screen, but never so low that it hides who is under it. */
 const cloudAt = (y, view) => Math.min(y - 135, Math.max(view.y + 40, y - CLOUD_HEIGHT));
 
-function cloud(ctx, x, y, size) {
+function cloud(ctx, x, y, size, fill = CLOUD) {
   const puffs = [[-50, 6, 30, 22], [50, 6, 30, 22], [-22, -12, 32, 27], [24, -14, 34, 28], [0, 10, 44, 22]];
   for (const edge of [8, 0]) {
-    for (const [px, py, rx, ry] of puffs) disc(ctx, x + px * size, y + py * size, rx * size, ry * size, CLOUD, edge);
+    for (const [px, py, rx, ry] of puffs) disc(ctx, x + px * size, y + py * size, rx * size, ry * size, fill, edge);
   }
   disc(ctx, x + 16 * size, y - 22 * size, 18 * size, 9 * size, '#b7bacc', 0, 0.2);
 }
@@ -185,28 +188,28 @@ function bolt(ctx, fromX, fromY, x, y) {
 }
 
 /** The pieces on their way down, over the creatures. `view` as in `drawWorld`. */
-export function drawFalling(ctx, { style, x, y, radius, time: left, total }, view, time) {
+export function drawFalling(ctx, { style, tint, x, y, radius, time: left, total }, view, time) {
   const share = clamp(1 - left / total);
   ctx.save();
   if (style === 'storm') {
     const top = cloudAt(y, view);
     ctx.globalAlpha = clamp(share * 4);
     if (share > 0.2) rain(ctx, x, top + 20, y, radius, time);
-    cloud(ctx, x, top, 0.55 + 0.45 * clamp(share * 3));
+    cloud(ctx, x, top, 0.55 + 0.45 * clamp(share * 3), tint ? shade(tint, -0.25) : CLOUD);
   } else if (style === 'sun') {
-    smallSun(ctx, x, cloudAt(y, view) + 10, 8 + 26 * clamp(share * 1.6), time);
+    smallSun(ctx, x, cloudAt(y, view) + 10, 8 + 26 * clamp(share * 1.6), time, tint);
   } else if (style === 'embers') {
     for (const [dx, dy, r, late] of ROCKS) {
       const above = (1 - share ** 1.4) * 200 * (1 + late * 0.5);
-      ember(ctx, x + dx * radius - above * 0.35, y + dy * radius - above - r * 0.6, r * 0.8, 0.35, 1, time);
+      ember(ctx, x + dx * radius - above * 0.35, y + dy * radius - above - r * 0.6, r * 0.8, 0.35, 1, time, tint ?? FIRE);
     }
   } else if (style !== 'dive') { // a dive is the creature itself, see `drawnAt` in scene.js
     const [pieces, height] = style === 'rocks' ? [ROCKS, 190] : [BLOBS, 330];
     for (const [dx, dy, r, late] of pieces) {
       const above = (1 - share ** 1.4) * height * (1 + late * 0.5);
       const [px, py] = [x + dx * radius, y + dy * radius - above - r * 0.6];
-      if (style === 'rocks') rock(ctx, px, py, r, time * 7 + dx * 9);
-      else waterBlob(ctx, px, py, r);
+      if (style === 'rocks') rock(ctx, px, py, r, time * 7 + dx * 9, tint ?? '#bc9f82');
+      else waterBlob(ctx, px, py, r, tint ?? WATER);
     }
   }
   ctx.restore();

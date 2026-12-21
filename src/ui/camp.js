@@ -218,7 +218,7 @@ export function createCampScreen(app) {
       // Status panel
       drawPanel(ctx, { x: 18, y: 18, w: Math.min(380, zoneW() - 36), h: 150 });
       drawText(ctx, stageName(creature), 38, 44, { size: 26, align: 'left', maxWidth: 220 });
-      drawStageDots(ctx, creature.stage, 318, 44);
+      drawStageDots(ctx, creature.stage, 313, 44, 6);
       const barW = Math.min(380, zoneW() - 36) - 40;
       drawBar(ctx, { x: 38, y: 66, w: barW, h: 24, value: creature.food / 100, color: '#f0ab90', label: `Food ${Math.round(creature.food)}%` });
       drawBar(ctx, { x: 38, y: 96, w: barW, h: 24, value: creature.mood / 100, color: '#eab8c4', label: `Mood ${Math.round(creature.mood)}%` });

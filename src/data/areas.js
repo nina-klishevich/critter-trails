@@ -72,7 +72,7 @@ export const AREAS = [
       ...parse('icepond', 72, [[500, 500], [1380, 560]]),
       ...parse('rock', 38, [[1760, 440], [1260, 860]]),
     ],
-    rivalStage: [2, 3],
+    rivalStage: [2, 4],
     gentleTrainers: 1,
   },
   {
@@ -85,7 +85,7 @@ export const AREAS = [
       ...parse('lavastone', 42, [[1840, 780], [620, 1120], [1300, 760]]),
       ...parse('lantern', 24, [[920, 300], [1440, 300], [380, 740], [1320, 1180]]),
     ],
-    rivalStage: [2, 3],
+    rivalStage: [2, 5],
     gentleTrainers: 1,
   },
 ];

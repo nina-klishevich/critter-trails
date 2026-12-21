@@ -4,13 +4,15 @@
 // State:   { activeId, areaId, won, celebrated?, newcomerId?, roster: [Creature] }
 //          `won`: every line is fully evolved; `celebrated`: the winning screen has been shown
 //          `newcomerId`: a creature that joined while loading and has not been announced yet
-// Creature: { speciesId, stage: 1..3, points, food, mood, health }  (last three 0..100)
+// Creature: { speciesId, stage: 1..5, points, food, mood, health }  (last three 0..100)
 // Events:  { type: 'evolved' | 'joined' | 'won', speciesId, stage }
 
 import { SPECIES } from '../data/species.js';
 
-export const LAST_STAGE = 3;
-const POINTS_NEEDED = { 1: 100, 2: 200 };
+export const LAST_STAGE = 5;
+/** Reaching this stage brings a new creature; the stages after it are for later. */
+export const JOIN_STAGE = 3;
+const POINTS_NEEDED = { 1: 100, 2: 200, 3: 200, 4: 200 };
 const WIN_POINTS = { 1: 20, 2: 30, 3: 45, 4: 60, 5: 75, 6: 90 };
 const LOSS_SHARE = 0.15;
 const CARE = {
@@ -83,6 +85,7 @@ export const setHealth = (state, health) => ({
 function addPoints(state, gained, rng) {
   let { stage, points, speciesId } = activeCreature(state);
   if (stage === LAST_STAGE || gained <= 0) return { state, events: [] };
+  const from = stage;
   const events = [];
   points += gained;
   while (stage < LAST_STAGE && points >= pointsNeeded(stage)) {
@@ -92,10 +95,8 @@ function addPoints(state, gained, rng) {
   }
   if (stage === LAST_STAGE) points = 0;
   let next = updateActive(state, { stage, points });
-  if (stage < LAST_STAGE) return { state: next, events };
-
   const unowned = SPECIES.filter(({ id }) => !next.roster.some((one) => one.speciesId === id));
-  if (unowned.length > 0) {
+  if (from < JOIN_STAGE && stage >= JOIN_STAGE && unowned.length > 0) {
     const { id } = pick(unowned, rng);
     next = { ...next, roster: [...next.roster, createCreature(id)] };
     events.push({ type: 'joined', speciesId: id, stage: 1 });

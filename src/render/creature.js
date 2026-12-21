@@ -18,7 +18,7 @@ import { tizzo } from './creatures/tizzo.js';
 /** Each stage is { box: [left, top, right, bottom] in its own units, draw(kit) }. */
 const CREATURES = { fernip, cindle, puddlekin, fizzbug, glimsy, musowl, scruffet, cobblet, breezle, nippet, scintillo, tizzo };
 /** Share of the box a stage fills; the rest is room to hop and lunge. */
-const FILL = [0.76, 0.84, 0.91];
+const FILL = [0.76, 0.84, 0.91, 0.93, 0.95];
 const LINE = 0.023;
 const FALL_SECONDS = 0.5;
 

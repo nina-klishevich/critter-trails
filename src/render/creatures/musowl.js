@@ -103,3 +103,46 @@ export const musowl = [
     },
   },
 ];
+
+// Sagewing and Cosmowl: a second fan of spiral eyes, then small planets that circle it.
+const oracrest = musowl[2].draw;
+function bigFan(k) {
+  k.at(0, k.nod, k.sway(1.4, 1.2), () => {
+    [-80, -60, -40, -20, 0, 20, 40, 60, 80].forEach((turn, i) => eyeFeather(k, turn * 0.2, -70, 52 - Math.abs(turn) * 0.1 - k.droop * 6, turn * (1 + k.droop * 0.2), i % 2 ? GOLD : PLUM));
+  });
+}
+function amulet(k) {
+  k.blob(0, -38, 7, 7, GOLD);
+  k.spiral(0, -38, 5, 1.4, PLUM, k.line * 0.7);
+}
+musowl.push(
+  {
+    box: [-68, -125, 68, 1.4],
+    draw(k) {
+      bigFan(k);
+      oracrest(k);
+      amulet(k);
+    },
+  },
+  {
+    box: [-72, -125, 72, 1.4],
+    draw(k) {
+      const planets = [[GOLD, 7, 0], ['#a9c7e6', 5.5, 2.1], [ROSE, 6, 4.2]].map(([color, r, start]) => {
+        const a = k.t * 0.9 + start;
+        return { color, r, x: Math.cos(a) * 62, y: -58 + Math.sin(a) * 16, front: Math.sin(a) > 0 };
+      });
+      const orbit = (from) => k.stroke(Array.from({ length: 13 }, (_, i) => {
+        const a = from + (i / 12) * Math.PI;
+        return [Math.cos(a) * 62, -58 + Math.sin(a) * 16];
+      }), '#d9b5d8', k.line * 0.8);
+      bigFan(k);
+      orbit(Math.PI);
+      for (const one of planets) if (!one.front) k.blob(one.x, one.y, one.r, one.r, one.color, { shade: 2 });
+      oracrest(k);
+      amulet(k);
+      orbit(0);
+      for (const one of planets) if (one.front) k.blob(one.x, one.y, one.r, one.r, one.color, { shade: 2 });
+      for (const [x, y] of [[-50, -100], [48, -104], [56, -30]]) k.star(x, y, 4 + k.sway(4, 1, x), GOLD, { points: 4, inner: 0.4, width: k.line * 0.5 });
+    },
+  },
+);

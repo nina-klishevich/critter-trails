@@ -104,3 +104,42 @@ export const cindle = [
     },
   },
 ];
+
+// Pyrebrush and Solarquill: a second burning tail, then a tail like a rising sun.
+const blazetail = cindle[2].draw;
+function secondTail(k) {
+  k.at(-8, -66, -24 + k.sway(1.7, 3, 2), () => {
+    k.smooth([[6, 4], [-8, 4], [-18, -12], [-18, -32], [-6, -48], [12, -52], [24, -42], [16, -36], [6, -38], [0, -24], [8, -8]], FLAME[0], { shade: 5 });
+    for (const [x, y, long, turn] of [[-6, -10, 18, -46], [-6, -24, 20, -22], [4, -36, 18, 6]]) k.drop(x, y, long, 8, turn + k.sway(6, 3, x), FLAME[2], { bend: 2 });
+  });
+}
+function sparks(k, count) {
+  for (let i = 0; i < count; i += 1) {
+    const rise = (k.t * 0.5 + i / count) % 1;
+    const r = 3 * (1 - rise);
+    if (r > 0.4) k.blob(-30 + ((i * 23) % 70) + Math.sin(k.t * 2 + i) * 4, -40 - rise * 70, r, r, FLAME[2], { width: k.line * 0.5 });
+  }
+}
+cindle.push(
+  {
+    box: [-69, -122, 57, 0.4],
+    draw(k) {
+      secondTail(k);
+      blazetail(k);
+      sparks(k, 5);
+    },
+  },
+  {
+    box: [-89, -149, 57, 0.4],
+    draw(k) {
+      k.at(-26, -86, k.t * 12, () => {
+        k.glow(0, 0, 58, '#f5d38a');
+        for (let i = 0; i < 12; i += 1) k.drop(0, 0, 50 + (i % 2) * 10, 10, i * 30, i % 2 ? FLAME[1] : FLAME[2]);
+        k.blob(0, 0, 26, 26, FLAME[3], { width: k.line * 0.8 });
+      });
+      secondTail(k);
+      blazetail(k);
+      sparks(k, 7);
+    },
+  },
+);

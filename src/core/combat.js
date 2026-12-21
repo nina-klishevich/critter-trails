@@ -24,13 +24,11 @@ const GIANT = { ...ATTACKS.special, windup: 0.7, shotRadius: 36 };
  * walk in that time is reckoned with, so that walking straight on is no sure escape. With nobody
  * in range they land `ahead` in front.
  */
-const FALLING = {
-  rocks: { ...ATTACKS.quick, windup: 0, fall: 0.25, radius: 48, lead: 0.6, ahead: 55 },
-  downpour: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
-  storm: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
-  embers: { ...ATTACKS.quick, windup: 0, fall: 0.25, radius: 48, lead: 0.6, ahead: 55 },
-  dive: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
-  sun: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
+const FALLING = new Set(['rocks', 'downpour', 'storm', 'embers', 'dive', 'sun']);
+/** How a fall comes down depends on the slot: a quick one is small and at once, a special wide. */
+const FALL = {
+  quick: { ...ATTACKS.quick, windup: 0, fall: 0.25, radius: 48, lead: 0.6, ahead: 55 },
+  special: { ...ATTACKS.special, fall: 0.55, radius: 74, lead: 0.6, ahead: 190 },
 };
 const CLAW_REACH = 60; // how far in front claws swipe, and water spurts, when nobody is there
 const JET_REACH = 95; // fireballs too
@@ -48,7 +46,7 @@ const HURT_POSE = 0.25;
 const isGiant = (fighter) => Boolean(attacksOf(fighter).special.giant);
 function attackOf(fighter, kind) {
   const { giant, style } = attacksOf(fighter)[kind];
-  return (giant && GIANT) || FALLING[style] || ATTACKS[kind];
+  return (giant && GIANT) || (FALLING.has(style) && FALL[kind]) || ATTACKS[kind];
 }
 const isSwelling = (fighter) => fighter.pending?.kind === 'special' && isGiant(fighter);
 
@@ -76,7 +74,7 @@ export function createFighter({ speciesId, stage, x, y, factor = 1, team }) {
     shots: [], // specials in flight: { x, y, vx, vy, travelled }
     growth: 0, // 0..1, for drawing only: how far a giant special has swollen it
     splashes: [], // where its balls burst: { x, y, age (0..1) }
-    falls: [], // on their way down: { kind, style, x, y (where they land), radius, time (left), total }
+    falls: [], // on their way down: { kind, style, tint?, x, y (where they land), radius, time (left), total }
     marks: [], // for drawing only, what its attacks leave: { style, x, y, atX, atY, age (0..1) }
     velocity: { x: 0, y: 0 }, // how it moved in the last step, units a second
     attackTime: 0, // above zero while the attack pose shows
@@ -188,7 +186,7 @@ function strike(attacker, target, power, events) {
 }
 
 function launch(fighter, kind, fighters, events) {
-  const { style } = attacksOf(fighter)[kind];
+  const { style, tint } = attacksOf(fighter)[kind];
   const { range, power, shotSpeed, fall, radius, lead, ahead } = attackOf(fighter, kind);
   const target = nearestEnemy(fighter, fighters, range);
   if (target) turn(fighter, target.x - fighter.x, target.y - fighter.y);
@@ -197,7 +195,7 @@ function launch(fighter, kind, fighters, events) {
     const place = target
       ? { x: target.x + target.velocity.x * fall * lead, y: target.y + target.velocity.y * fall * lead }
       : inFront(ahead);
-    fighter.falls.push({ kind, style, ...place, radius, time: fall, total: fall });
+    fighter.falls.push({ kind, style, tint, ...place, radius, time: fall, total: fall });
     return;
   }
   if (kind === 'quick') {
