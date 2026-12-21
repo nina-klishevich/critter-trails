@@ -9,6 +9,7 @@ import {
 } from '../core/progress.js';
 import { stageName } from '../data/species.js';
 import { drawCreature } from '../render/creature.js';
+import { PER_PAGE, drawPageTurn, pageOf, shownPerPage, turnPage, withPage } from './pages.js';
 import {
   INK, drawBar, drawButton, drawPanel, drawStageDots, drawText, inBox,
 } from '../render/scene.js';
@@ -86,6 +87,7 @@ export function createCampScreen(app) {
   let game = null; // the ball game while one is on
   let result = null; // { text, left } after a round
   let handOver = null; // { events, left }
+  let turned = null; // the list page chosen with the arrows; until then, the active creature's page
 
   const one = () => activeCreature(app.state);
   const wide = () => app.size.width >= 1100;
@@ -105,10 +107,14 @@ export function createCampScreen(app) {
     };
   }
 
+  const page = () => turned ?? pageOf(app.state.roster.findIndex((one2) => one2.speciesId === app.state.activeId));
+  const onPage = (index) => pageOf(index) === page();
+
   /** One creature's place in the list: rows while they fit at a tappable height, else tiles in two columns. */
   const rowBox = (index) => {
     const { list } = boxes();
-    const count = Math.max(1, app.state.roster.length);
+    const count = Math.max(1, shownPerPage(app.state.roster.length));
+    index %= PER_PAGE;
     const room = list.h - 80;
     const columns = room / count >= LEAST_ROW ? 1 : 2;
     const h = Math.min(columns === 1 ? 78 : 116, room / Math.ceil(count / columns));
@@ -175,6 +181,7 @@ export function createCampScreen(app) {
       game = null;
       result = null;
       handOver = null;
+      turned = null;
       app.ballGame = null;
     },
 
@@ -266,8 +273,11 @@ export function createCampScreen(app) {
 
       // The creatures you own
       drawPanel(ctx, list);
-      drawText(ctx, 'Your creatures', list.x + list.w / 2, list.y + 34, { size: 28 });
+      const count = app.state.roster.length;
+      drawText(ctx, withPage('Your creatures', page(), count), list.x + list.w / 2, list.y + 34, { size: 28, maxWidth: list.w - 150 });
+      drawPageTurn(ctx, list, count);
       app.state.roster.forEach((one2, index) => {
+        if (!onPage(index)) return;
         const box = rowBox(index);
         const active = one2.speciesId === app.state.activeId;
         drawPanel(ctx, box, { fill: active ? '#fbe7b8' : '#ffffff', radius: 18, line: active ? 5 : 3 });
@@ -294,13 +304,15 @@ export function createCampScreen(app) {
         game.tap(x, y);
         return;
       }
-      const { feed, pet, play, back } = boxes();
-      if (inBox(x, y, feed)) care('feed');
+      const { feed, pet, play, back, list } = boxes();
+      const turnedTo = turnPage(x, y, list, page(), app.state.roster.length);
+      if (turnedTo !== null) turned = turnedTo;
+      else if (inBox(x, y, feed)) care('feed');
       else if (inBox(x, y, pet)) care('pet');
       else if (inBox(x, y, play)) startBall();
       else if (inBox(x, y, back)) app.go('play', { events: [] });
       else {
-        const index = app.state.roster.findIndex((_, i) => inBox(x, y, rowBox(i)));
+        const index = app.state.roster.findIndex((_, i) => onPage(i) && inBox(x, y, rowBox(i)));
         if (index >= 0) choose(app.state.roster[index].speciesId);
       }
     },

@@ -144,11 +144,74 @@ export const SPECIES = [
       },
     ],
   },
+  {
+    id: 'fawnbud', type: 'leaf', color: '#dca77c', motif: 'fawn whose antlers grow and blossom',
+    stages: [stage('Fawnbud', 132, 11, 208), stage('Sprigstep', 198, 16, 218), stage('Bramblehart', 285, 23, 228),
+      stage('Blossomcrown', 348, 28, 234), stage('Verdantler', 410, 32, 240),
+    ],
+    special: { name: 'Petal Puff', color: '#f3bccb' },
+    attacks: [{},
+      { special: { name: 'Leaf Spiral', color: '#9fcf86', style: 'whirl', tint: '#9fcf86' } },
+      { special: { name: 'Bramble Rain', color: '#a8c47a', style: 'rocks', tint: '#a8c47a' } },
+      { special: { name: 'Blossom Storm', color: '#f3bccb', style: 'embers', tint: '#f3bccb' } },
+      { special: { name: 'Spring Sun', color: '#f7d784', style: 'sun', tint: '#f7d784' } }],
+  },
+  {
+    id: 'mossnooze', type: 'leaf', color: '#bfa68a', motif: 'sleepy sloth with a garden on its back',
+    stages: [stage('Mossnooze', 150, 10, 186), stage('Drowsifern', 226, 15, 192), stage('Slothgrove', 325, 21, 196),
+      stage('Canopaw', 396, 25, 202), stage('Jungledream', 468, 29, 208),
+    ],
+    special: { name: 'Moss Toss', color: '#a2cf86' },
+    attacks: [{},
+      { special: { name: 'Fern Swipe', color: '#7fb46a' } },
+      { special: { name: 'Vine Whirl', color: '#8cc274', style: 'whirl', tint: '#8cc274' } },
+      { special: { name: 'Coconut Drop', color: '#9a7356', style: 'rocks', tint: '#9a7356' } },
+      { special: { name: 'Jungle Downpour', color: '#9fd8ea', style: 'downpour', tint: '#9fd8ea' } }],
+  },
+  {
+    id: 'toastling', type: 'fire', color: '#d98a63', motif: 'red panda with a warm, glowing tail',
+    stages: [stage('Toastling', 148, 10, 196), stage('Emberpaw', 222, 15, 204), stage('Flarepanda', 320, 21, 210),
+      stage('Hearthguard', 390, 25, 216), stage('Suncoat', 461, 29, 222),
+    ],
+    special: { name: 'Warm Puff', color: '#f3b27a' },
+    attacks: [{},
+      { special: { name: 'Ember Swipe', color: '#e88b62' } },
+      { special: { name: 'Tail Whirl', color: '#eca279', style: 'whirl', tint: '#eca279' } },
+      { special: { name: 'Lantern Rain', color: '#f6d38b', style: 'embers', tint: '#f6d38b' } },
+      { special: { name: 'Hearth Sun', color: '#f3b27a', style: 'sun', tint: '#f3b27a' } }],
+  },
+  {
+    id: 'wickmouse', type: 'fire', color: '#d6c4b8', motif: 'mouse with a candle flame on its tail',
+    stages: [stage('Wickmouse', 132, 11, 218), stage('Tallowtail', 212, 16, 230), stage('Candelabrat', 305, 22, 242),
+      stage('Chandelmaus', 372, 26, 248), stage('Beaconmane', 440, 31, 254),
+    ],
+    special: { name: 'Wick Spark', color: '#f6d38b' },
+    attacks: [{},
+      { special: { name: 'Wax Drops', color: '#f5e9b6', style: 'downpour', tint: '#f5e9b6' } },
+      { special: { name: 'Candle Trio', color: '#f6cf8c', style: 'embers', tint: '#f6cf8c' } },
+      { special: { name: 'Flame Wings', color: '#f3b27a', style: 'dive', tint: '#f3b27a' } },
+      { special: { name: 'Beacon Light', color: '#f7d784', style: 'sun', tint: '#f7d784' } }],
+  },
+  {
+    id: 'axibub', type: 'water', color: '#f4bcc6', motif: 'axolotl with frilly coral gills',
+    stages: [stage('Axibub', 145, 10, 198), stage('Frillgill', 218, 15, 206), stage('Lagoonotl', 315, 21, 212),
+      stage('Coralotl', 384, 25, 218), stage('Abyssotl', 454, 29, 224),
+    ],
+    special: { name: 'Bubble Pop', color: '#bae1f0' },
+    attacks: [{},
+      { special: { name: 'Gill Jet', color: '#89c6e1' } },
+      { special: { name: 'Lagoon Swirl', color: '#85bddc', style: 'whirl', tint: '#85bddc' } },
+      { special: { name: 'Coral Rain', color: '#f2a7b8', style: 'rocks', tint: '#f2a7b8' } },
+      { special: { name: 'Deep Sea Roar', color: '#9fa6e0', style: 'downpour', tint: '#9fa6e0' } }],
+  },
 ];
 
 /** How many lines there are, as a word for use in a sentence. */
-export const COUNT_WORD = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'][SPECIES.length]
-  ?? String(SPECIES.length);
+const ONES = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve',
+  'thirteen', 'fourteen', 'fifteen', 'sixteen', 'seventeen', 'eighteen', 'nineteen'];
+const TENS = { 20: 'twenty', 30: 'thirty', 40: 'forty' };
+const inWords = (n) => ONES[n] ?? (TENS[n - (n % 10)] && (n % 10 ? `${TENS[n - (n % 10)]}-${ONES[n % 10]}` : TENS[n])) ?? String(n);
+export const COUNT_WORD = inWords(SPECIES.length);
 
 const byId = new Map(SPECIES.map((species) => [species.id, species]));
 

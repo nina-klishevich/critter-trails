@@ -8,6 +8,7 @@ import {
 import { SPECIES, attacksOf, stageName } from '../data/species.js';
 import { createControls } from '../input/touch.js';
 import { drawCreature } from '../render/creature.js';
+import { PER_PAGE, drawPageTurn, pageOf, shownPerPage, turnPage, withPage } from './pages.js';
 import {
   INK, drawArena, drawBar, drawButton, drawPanel, drawStageDots, drawText, healthColor, inBox,
 } from '../render/scene.js';
@@ -24,6 +25,7 @@ export function createFriendScreen(app) {
   let phase = 'pick'; // 'pick' | 'countdown' | 'fight' | 'finish' | 'result'
   let picks = [null, null];
   let ready = [false, false];
+  let pages = [0, 0]; // the list page each player is looking at
   let controls = null;
   let match = null; // { fighters, effects }
   let clock = 0; // seconds in the current phase
@@ -32,21 +34,24 @@ export function createFriendScreen(app) {
 
   /** What player 1 may choose from: their saved creatures, or every one if there is no save. */
   const owned = () => app.state?.roster ?? SPECIES.map(({ id }) => ({ speciesId: id, stage: 1 }));
+  /** What each player picks from; the second player's creatures stand at the first one's stage. */
+  const pickList = (side, shown = 1) => (side === 0 ? owned() : SPECIES.map(({ id }) => ({ speciesId: id, stage: shown })));
   const stage = () => owned().find((one) => one.speciesId === picks[0])?.stage ?? 1;
 
   function boxes() {
     const { width, height } = app.size;
     const half = width / 2;
     const tileW = (half - 27 - 24 - 10) / 2;
-    const rowH = (height - 250) / Math.ceil(SPECIES.length / 2);
+    const rowH = (height - 250) / Math.ceil(shownPerPage(SPECIES.length) / 2);
     const tile = (side, index) => ({
-      x: (side === 0 ? 30 : half + 21) + (index % 2) * (tileW + 10),
-      y: 140 + Math.floor(index / 2) * rowH,
+      x: (side === 0 ? 30 : half + 21) + ((index % PER_PAGE) % 2) * (tileW + 10),
+      y: 140 + Math.floor((index % PER_PAGE) / 2) * rowH,
       w: tileW,
       h: rowH - 9,
     });
     return {
       tile,
+      panel: (side) => ({ x: side === 0 ? 18 : width / 2 + 9, y: 12, w: width / 2 - 27, h: height - 24 }),
       ready: [0, 1].map((side) => ({ x: (side === 0 ? half / 2 : half + half / 2) - 140, y: height - 100, w: 280, h: 78 })),
       back: { x: half - 60, y: height - 100, w: 120, h: 78 },
       leave: { x: half - 60, y: 12, w: 120, h: 64 },
@@ -136,6 +141,7 @@ export function createFriendScreen(app) {
       const first = app.state?.activeId ?? SPECIES[0].id;
       picks = [first, SPECIES.find(({ id }) => id !== first).id];
       ready = [false, false];
+      pages = [0, 1].map((side) => pageOf(pickList(side).findIndex((one) => one.speciesId === picks[side])));
       match = null;
       app.match = null;
       stopControls();
@@ -194,7 +200,7 @@ export function createFriendScreen(app) {
     },
 
     tap(x, y) {
-      const { tile, ready: readyBoxes, back, leave, again, exit } = boxes();
+      const { tile, panel, ready: readyBoxes, back, leave, again, exit } = boxes();
       if (phase === 'pick') {
         if (inBox(x, y, back)) {
           app.go('title');
@@ -205,8 +211,13 @@ export function createFriendScreen(app) {
             ready[side] = !ready[side];
             return;
           }
-          const list = side === 0 ? owned() : SPECIES.map(({ id }) => ({ speciesId: id }));
-          const index = list.findIndex((_, i) => inBox(x, y, tile(side, i)));
+          const list = pickList(side);
+          const turnedTo = turnPage(x, y, panel(side), pages[side], list.length);
+          if (turnedTo !== null) {
+            pages[side] = turnedTo;
+            return;
+          }
+          const index = list.findIndex((_, i) => pageOf(i) === pages[side] && inBox(x, y, tile(side, i)));
           if (index >= 0) choose(side, list[index].speciesId);
         });
         if (ready[0] && ready[1]) prepare();
@@ -236,14 +247,16 @@ export function createFriendScreen(app) {
     [0, 1].forEach((side) => {
       const left = side === 0 ? 18 : width / 2 + 9;
       drawPanel(ctx, { x: left, y: 12, w: width / 2 - 27, h: height - 24 }, { fill: SIDES[side].fill });
-      drawText(ctx, SIDES[side].label, left + (width / 2 - 27) / 2, 44, { size: 34, color: SIDES[side].color });
+      const list = pickList(side, shown);
+      drawText(ctx, withPage(SIDES[side].label, pages[side], list.length), left + (width / 2 - 27) / 2, 44, { size: 34, color: SIDES[side].color });
+      drawPageTurn(ctx, boxes().panel(side), list.length);
       drawText(
         ctx,
         side === 0 ? 'Pick one of your own creatures' : `Pick any creature (stage ${shown})`,
         left + (width / 2 - 27) / 2, 92, { size: 22, weight: 600, maxWidth: width / 2 - 60 },
       );
-      const list = side === 0 ? owned() : SPECIES.map(({ id }) => ({ speciesId: id, stage: shown }));
       list.forEach((one, index) => {
+        if (pageOf(index) !== pages[side]) return;
         const box = tile(side, index);
         const chosen = one.speciesId === picks[side];
         drawPanel(ctx, box, { fill: chosen ? '#fbe7b8' : '#ffffff', radius: 18, line: chosen ? 6 : 3 });
